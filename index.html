@@ -651,7 +651,7 @@ body:has(.kpbar) #chatw,body:has(.kpbar) #invb,body:has(.kpbar) #syncb,body:has(
 <body>
 <div id="app"></div>
 <script>
-const VER='2.42.0';
+const VER='2.42.1';
 const $=s=>document.querySelector(s),app=$('#app');
 let S={f:{},stars:{},sound:true};
 try{Object.assign(S,JSON.parse(localStorage.getItem('mt')||'{}'))}catch(e){}
@@ -2176,7 +2176,16 @@ if(TG&&TG.st&&TG.mode=='net'){const st=TG.st,u=st.order[st.turn];if(u)return{u,n
 const two=(g,nm)=>{if(!g||g.mode!='net'||!g.st)return null;const t=g.st.turn;return{u:t==g.me?UID:'',n:nm[t]}};
 return two(C4,C4&&C4.st?C4.st.names:{})||two(XO,XO&&XO.st?XO.st.names:{})||two(IG,IG?IG.names||{}:{})||{u:'',n:''}}catch(e){return{u:'',n:''}}}
 let BELLT=0;
-function sayTurn(n){n=String(n||S.cpme||S.nm||'').replace(/[^\p{L}\p{N}\s]/gu,'').trim();if(S.tts===false||!n)return say('دورك');setTimeout(()=>say('دورك يا '+n),250)}
+
+// 🗣️ تجهيز الاسم للّفظ: حذف الرموز، وتحويل الأسماء المكتوبة بالإنجليزية إلى لفظ عربي
+const ARN={hanan:'حنان',hana:'هناء',hanaa:'هناء',sara:'سارة',sarah:'سارة',reem:'ريم',rim:'ريم',noor:'نور',nour:'نور',nur:'نور',lama:'لمى',rawan:'روان',lina:'لينا',leena:'لينا',lana:'لانا',rana:'رنا',mona:'منى',muna:'منى',maha:'مها',huda:'هدى',hoda:'هدى',dana:'دانة',jana:'جنى',tala:'تالا',aya:'آية',ayah:'آية',layla:'ليلى',laila:'ليلى',leila:'ليلى',nora:'نورة',noura:'نورة',fatima:'فاطمة',fatma:'فاطمة',aisha:'عائشة',maryam:'مريم',mariam:'مريم',zainab:'زينب',zeinab:'زينب',asma:'أسماء',amal:'أمل',ghada:'غادة',hala:'هالة',dalia:'داليا',salma:'سلمى',rahaf:'رهف',raghad:'رغد',shahad:'شهد',joud:'جود',jood:'جود',lojain:'لجين',lujain:'لجين',razan:'رزان',haya:'هيا',wafa:'وفاء',samira:'سميرة',yasmin:'ياسمين',yasmeen:'ياسمين',jumana:'جمانة',ghala:'غلا',mais:'ميس',
+mohammed:'محمد',mohammad:'محمد',muhammad:'محمد',mohamed:'محمد',mohamad:'محمد',ahmed:'أحمد',ahmad:'أحمد',ali:'علي',omar:'عمر',umar:'عمر',samer:'سامر',sameer:'سمير',samir:'سمير',khaled:'خالد',khalid:'خالد',yousef:'يوسف',youssef:'يوسف',yusuf:'يوسف',joseph:'يوسف',abdullah:'عبدالله',abdallah:'عبدالله',ibrahim:'إبراهيم',hassan:'حسن',hasan:'حسن',hussein:'حسين',husein:'حسين',hussain:'حسين',mahmoud:'محمود',mahmood:'محمود',mustafa:'مصطفى',mostafa:'مصطفى',tariq:'طارق',tarek:'طارق',zaid:'زيد',zayd:'زيد',hamza:'حمزة',fahad:'فهد',fahd:'فهد',faisal:'فيصل',saad:'سعد',saud:'سعود',sultan:'سلطان',nasser:'ناصر',naser:'ناصر',yasser:'ياسر',yaser:'ياسر',majed:'ماجد',majid:'ماجد',bader:'بدر',badr:'بدر',salem:'سالم',saleh:'صالح',saleem:'سليم',salim:'سليم',adam:'آدم',adel:'عادل',adil:'عادل',amer:'عامر',ammar:'عمار',anas:'أنس',osama:'أسامة',usama:'أسامة',karim:'كريم',kareem:'كريم',rami:'رامي',ramy:'رامي',hadi:'هادي',fadi:'فادي',nabil:'نبيل',walid:'وليد',waleed:'وليد',hani:'هاني',hany:'هاني',ziad:'زياد',ziyad:'زياد',moaz:'معاذ',muath:'معاذ',mazen:'مازن',ayman:'أيمن',ayham:'أيهم',bassam:'بسام',jamal:'جمال',kamal:'كمال',mohsen:'محسن',mahasen:'محاسن',mahasin:'محاسن',raghda:'رغدة',raghdah:'رغدة',robi:'روبي',wissam:'وسام',wesam:'وسام',nizar:'نزار',kinda:'كندة',rayan:'ريان',farah:'فرح',sewar:'سوار',siwar:'سوار',taym:'تيم',tim:'تيم',elias:'إلياس',ilyas:'إلياس',yamen:'يامن',yaman:'يامن',jad:'جاد',ward:'ورد',rital:'ريتال',lamar:'لمار',lamees:'لميس',lamis:'لميس',mira:'ميرا',maya:'مايا',masa:'ماسة',talia:'تاليا',batool:'بتول',batoul:'بتول',bushra:'بشرى',ghazal:'غزل',kenan:'كنان',tamim:'تميم',tameem:'تميم',areej:'أريج',arij:'أريج',sana:'سناء',lulu:'لولو',jamila:'جميلة',nadia:'نادية',nadya:'نادية',rania:'رانيا',hiba:'هبة',heba:'هبة',ola:'علا',sama:'سما',joury:'جوري',jori:'جوري',dima:'ديما',rima:'ريما',reema:'ريما',bilal:'بلال',nawaf:'نواف',turki:'تركي',abdulrahman:'عبدالرحمن',abdulaziz:'عبدالعزيز',abdulla:'عبدالله',mansour:'منصور',hatem:'حاتم',ehab:'إيهاب',ihab:'إيهاب',iyad:'إياد',eyad:'إياد',taaloob:'ثعلوب'};
+function arTr(w){const lo=w.toLowerCase();if(ARN[lo])return ARN[lo];let t=lo.replace(/([^aeiou])\1+/g,'$1');
+const D=[['sh','ش'],['kh','خ'],['gh','غ'],['th','ث'],['dh','ذ'],['ch','تش'],['ph','ف'],['ou','و'],['oo','و'],['ee','ي'],['ei','ي'],['ai','اي'],['ay','اي'],['aa','ا']],C={b:'ب',t:'ت',j:'ج',d:'د',r:'ر',z:'ز',s:'س',f:'ف',q:'ق',k:'ك',l:'ل',m:'م',n:'ن',h:'ه',w:'و',y:'ي',g:'ج',v:'ف',p:'ب',c:'ك',x:'كس'};
+let o='';for(let i=0;i<t.length;){const d=D.find(([a])=>t.startsWith(a,i));if(d){o+=(i==0&&/^[aeiou]/.test(d[0])?'أ':'')+d[1];i+=d[0].length;continue}const ch=t[i],last=i==t.length-1;
+if('aeiou'.includes(ch)){if(i==0)o+=ch=='a'?'أ':ch=='o'||ch=='u'?'أو':'إ';else if(ch=='a')o+=last?'ا':'';else if(ch=='e')o+=last?'ي':'';else if(ch=='i')o+='ي';else if(ch=='u')o+=last?'و':'';else o+='و'}else o+=C[ch]||'';i++}return o||w}
+function spName(n){n=String(n||'').replace(/[^\p{L}\s]/gu,' ').replace(/\s+/g,' ').trim();return n.replace(/[A-Za-z]+/g,arTr)}
+function sayTurn(n){n=spName(n||S.cpme||S.nm||'');if(S.tts===false||!n)return say('دورك');setTimeout(()=>say('دورك يا '+n),250)}
 function bellRing(){if(!CHAT)return;if(Date.now()-BELLT<6000)return toast('⏳ انتظر قليلًا قبل التنبيه مرة أخرى');const w=turnWho();
 if(w.u&&w.u===UID)return toast('🎯 الدور عندك أنت!');BELLT=Date.now();CHAT.last=0;chatSend('b',w);speakPrime()}
 function bellSnd(){[0,.32,.9,1.22].forEach((t,i)=>tone(i%2?988:1319,.28,'triangle',.18,t))}
@@ -2184,7 +2193,7 @@ function bellGot(m){const mine=m.from==UID,me=m.tu?m.tu===UID:!mine,tn=me?'أن�
 const box=document.createElement('div');box.className='chm'+(mine?' me':'');box.innerHTML=`<b>${esc(mine?'أنت':m.n||'لاعب')}</b><span class=che>🔔 ${me?'نبّهك: دورك!':tn?'نبّه '+esc(tn):'تنبيه!'}</span>`;
 let st=$('#chst');if(!st){st=document.createElement('div');st.id='chst';document.body.appendChild(st)}st.appendChild(box);while(st.children.length>3)st.firstChild.remove();setTimeout(()=>{box.classList.add('out');setTimeout(()=>box.remove(),400)},4000);
 if(me){vib([200,100,200,100,300]);kPop(`<div class=kpbig style="animation:bellsh .5s 3">🔔</div><div><b>دورك${m.tn?' يا '+esc(kShort(m.tn)):''}!</b><br><small>${esc(m.n||'لاعب')} ينبّهك</small></div>`,'turn',3500)}
-if(m.tn&&S.tts!==false)setTimeout(()=>speak(`${me?'يا ':''}${m.tn}، دورك!`),900)}
+if(m.tn&&S.tts!==false)setTimeout(()=>speak(`${me?'يا ':''}${spName(m.tn)}، دورك!`),900)}
 let ARV=null;
 function speak(t){try{const ss=window.speechSynthesis;if(!ss||!S.sound)return;const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';u.rate=.95;u.pitch=1.05;
 const vs=ss.getVoices();ARV=ARV||vs.find(v=>/^ar/i.test(v.lang));if(ARV)u.voice=ARV;ss.cancel();ss.speak(u)}catch(e){}}
