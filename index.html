@@ -645,13 +645,13 @@ body:has(.kpbar) #chatw,body:has(.kpbar) #invb,body:has(.kpbar) #syncb,body:has(
 .c4w{animation:c4wn .8s ease-in-out infinite;box-shadow:0 0 0 3px #fff,0 0 14px 4px #fff}@keyframes c4wn{50%{transform:scale(.82)}}
 .gfp{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:4px 0 8px}.gfp button{border:0;border-radius:12px;background:#fff4d6;font:inherit;font-weight:800;padding:8px 10px;cursor:pointer}.gfbt{display:flex;gap:4px}
 .rsgn{display:block;margin:8px auto 0;border:0;border-radius:12px;background:#f1f3f8;color:#6b7590;font:inherit;font-size:14px;font-weight:800;padding:6px 16px;cursor:pointer}.rsgn:active{background:#ffe1e1;color:#d33}
-.chbell{background:#ffd23f!important}@keyframes bellsh{25%{transform:rotate(-18deg)}75%{transform:rotate(18deg)}}
+.chbell{background:#ffd23f!important}body:has(.ktable) .chbell{display:none!important}.ksync.kbell{left:54px!important;background:#ffd23f!important;border:0;border-radius:50%;box-shadow:0 3px 10px #1b2a5c33;cursor:pointer}@keyframes bellsh{25%{transform:rotate(-18deg)}75%{transform:rotate(18deg)}}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
-const VER='2.41.0';
+const VER='2.41.1';
 const $=s=>document.querySelector(s),app=$('#app');
 let S={f:{},stars:{},sound:true};
 try{Object.assign(S,JSON.parse(localStorage.getItem('mt')||'{}'))}catch(e){}
@@ -1506,7 +1506,7 @@ const kTbg=()=>{const t=KTB[S.ktc|0]||KTB[0];return `background:radial-gradient(
 function kTheme(){const w=document.createElement('div');w.className='askw show';w.innerHTML=`<div class=askc style="opacity:1;transform:none"><div class=aski>🎨</div><h3>لون الطاولة</h3><div class=ktg>${KTB.map((t,i)=>`<button class="${(S.ktc|0)==i?'on':''}" style="background:${t[1]}" onclick="S.ktc=${i};save();this.closest('.askw').remove();kRender()"><span>${t[0]}</span></button>`).join('')}</div><div class=askb><button class=askn onclick="this.closest('.askw').remove()">إغلاق</button></div></div>`;w.onclick=e=>{if(e.target==w)w.remove()};document.body.appendChild(w)}
 function kRender(){const g=KG,st=g.st;if(!st)return;const me=g.me,my=st.hands[me]||[],myTurn=st.order[st.turn]===me&&!st.winner,top=st.disc[st.disc.length-1],n=st.order.length;
 const opp=kRing(st,me);
-shell('آخر ورقة 🃏',`<div id=kx></div>${opp}<div class="ktable${myTurn?' kmyt':''}" style="--kc:${KC[st.color]};${kTbg()}"><button class=klogb onclick=kLogPop() aria-label="سجل الأحداث">📜<small>السجل</small></button>${KG.mode=='net'?'<button id=syncb class=ksync onclick=roomSync(false) aria-label="مزامنة">🔄</button>':''}<button class="klogb ktheme" onclick=kTheme() aria-label="لون الطاولة">🎨<small>اللون</small></button>${myTurn?'<div class=kme><i>👇</i><b>دورك</b></div>':''}<span class=kdot title="اللون المطلوب: ${KN[st.color]}" style="background:${KC[st.color]}"></span><div class=kpile>${kCard(top,'ktop')}</div>
+shell('آخر ورقة 🃏',`<div id=kx></div>${opp}<div class="ktable${myTurn?' kmyt':''}" style="--kc:${KC[st.color]};${kTbg()}"><button class=klogb onclick=kLogPop() aria-label="سجل الأحداث">📜<small>السجل</small></button>${KG.mode=='net'?'<button id=syncb class=ksync onclick=roomSync(false) aria-label="مزامنة">🔄</button>'+(chatOK()?'<button class="ksync kbell" onclick=bellRing() aria-label="تنبيه صاحب الدور">🔔</button>':''):''}<button class="klogb ktheme" onclick=kTheme() aria-label="لون الطاولة">🎨<small>اللون</small></button>${myTurn?'<div class=kme><i>👇</i><b>دورك</b></div>':''}<span class=kdot title="اللون المطلوب: ${KN[st.color]}" style="background:${KC[st.color]}"></span><div class=kpile>${kCard(top,'ktop')}</div>
 <button class=kdeck onclick="kDo({t:'draw'})" ${myTurn&&!st.drew?'':'disabled'}><span>🂠</span><small>سحب</small></button><span class=kdir>${st.dir>0?'↻':'↺'}</span></div>
 <p class=kmsg>${esc(kSm(st.msg,st))}</p>${myTurn?'<div class=kglow></div>':''}<div class=ktrow><div id=dockslot></div><p class="kturn${myTurn?' me':''}">${st.winner?'':myTurn?'🎯 دورك!'+(st.drew?' العب الورقة التي سحبتها أو مرّر':''):'⏳ دور '+esc(kShort(st.names[st.order[st.turn]]))}</p></div>
 ${(()=>{const n=st.order.length,mi=st.order.indexOf(me);if(mi<0||n<2)return'';const nx=st.order[((mi+st.dir)%n+n)%n],nn=nx===me?'أنت':esc(kShort(st.names[nx]));KG.nxn=nn;{const pv=st.order[((mi-st.dir)%n+n)%n];KG.pvn=pv===me?'أنت':esc(kShort(st.names[pv]))}return `<div class=knext>👉 بعدك: <b>${nn}</b> <span>🃏 ${st.hands[nx].length}</span> <i>${st.dir>0?'↻':'↺'}</i><small>هو من يأخذ +2/+4 ويُتخطّى ⊘</small></div>`})()}<div class=khand id=khand>${kSort(my).map((c,i,A)=>kCard(c,(i&&A[i-1][0]!==c[0]?'kgrp ':'')+(myTurn&&kCan(c,st)&&(!st.drew||c==st.drew)?'kok':''),`onclick="kPlay('${c}')" data-c="${c}"`)+'').join('')}</div><p class=kmine>🃏 أوراقي: <b>${my.length}</b></p>
