@@ -645,12 +645,13 @@ body:has(.kpbar) #chatw,body:has(.kpbar) #invb,body:has(.kpbar) #syncb,body:has(
 .c4w{animation:c4wn .8s ease-in-out infinite;box-shadow:0 0 0 3px #fff,0 0 14px 4px #fff}@keyframes c4wn{50%{transform:scale(.82)}}
 .gfp{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:4px 0 8px}.gfp button{border:0;border-radius:12px;background:#fff4d6;font:inherit;font-weight:800;padding:8px 10px;cursor:pointer}.gfbt{display:flex;gap:4px}
 .rsgn{display:block;margin:8px auto 0;border:0;border-radius:12px;background:#f1f3f8;color:#6b7590;font:inherit;font-size:14px;font-weight:800;padding:6px 16px;cursor:pointer}.rsgn:active{background:#ffe1e1;color:#d33}
+.chbell{background:#ffd23f!important}@keyframes bellsh{25%{transform:rotate(-18deg)}75%{transform:rotate(18deg)}}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
-const VER='2.40.0';
+const VER='2.41.0';
 const $=s=>document.querySelector(s),app=$('#app');
 let S={f:{},stars:{},sound:true};
 try{Object.assign(S,JSON.parse(localStorage.getItem('mt')||'{}'))}catch(e){}
@@ -2045,12 +2046,12 @@ CHAT.uns=FB.d.collection('chat').where('room','==',code).onSnapshot(q=>{if(!CHAT
 CHAT.iv=setInterval(()=>{if(CHAT&&!document.querySelector(CHAT.sel))return chatOff();const hd=!!document.querySelector('.kpbar,.ksheetw,.askw'),w=$('#chatw'),ib=$('#invb');if(w)w.style.visibility=hd?'hidden':'';if(ib)ib.style.visibility=hd?'hidden':''},400)}
 function chatOff(){if(!CHAT)return;try{CHAT.uns&&CHAT.uns()}catch(e){}clearInterval(CHAT.iv);chatRecStop(1);const w=$('#chatw');if(w)w.remove();CHAT=null}
 function chatDraw(){const w=$('#chatw');if(!w||!CHAT)return;const v=voiceOK();
-w.innerHTML=`${CHAT.open?`<div class=chp>${CHQ.map((q,i)=>`<button onclick="chatSend('e',${i})">${q}</button>`).join('')}</div>`:''}<div class=chbar>${v?`<button class="chb chmic" onpointerdown="chatRec(event)" onpointerup="chatRecStop()" onpointerleave="chatRecStop()" oncontextmenu="return false">🎤</button>`:''}<button class=chb onclick="CHAT.open=!CHAT.open;chatDraw()">${CHAT.open?'✖️':'💬'}</button></div>`}
+w.innerHTML=`${CHAT.open?`<div class=chp>${CHQ.map((q,i)=>`<button onclick="chatSend('e',${i})">${q}</button>`).join('')}</div>`:''}<div class=chbar>${v?`<button class="chb chmic" onpointerdown="chatRec(event)" onpointerup="chatRecStop()" onpointerleave="chatRecStop()" oncontextmenu="return false">🎤</button>`:''}<button class="chb chbell" onclick="bellRing()" aria-label="تنبيه صاحب الدور">🔔</button><button class=chb onclick="CHAT.open=!CHAT.open;chatDraw()">${CHAT.open?'✖️':'💬'}</button></div>`}
 async function chatSend(t,x){if(!CHAT||!chatOK())return;const now=Date.now();if(now-(CHAT.last||0)<1500)return toast('⏳ انتظر قليلًا');CHAT.last=now;
-const d={room:CHAT.code,from:UID,n:kShort(S.cpme||NM()),t,ts:now};if(t=='e')d.e=CHQ[x];else d.a=x;
+const d={room:CHAT.code,from:UID,n:kShort(S.cpme||NM()),t,ts:now};if(t=='e')d.e=CHQ[x];else if(t=='b'){d.tu=x.u||'';d.tn=x.n||''}else d.a=x;
 if(t=='e'){CHAT.open=0;chatDraw()}try{await FB.d.collection('chat').add(d);chatClean()}catch(e){toast('⚠️ تعذّر الإرسال');console.warn(e)}}
 async function chatClean(){try{const q=await FB.d.collection('chat').where('from','==',UID).get();q.docs.forEach(d=>{if(Date.now()-(d.data().ts||0)>3600e3)d.ref.delete().catch(()=>{})})}catch(e){}}
-function chatShow(m){if(CHAT.mute.has(m.from)&&m.from!=UID)return;const mine=m.from==UID,box=document.createElement('div');box.className='chm'+(mine?' me':'');
+function chatShow(m){if(CHAT.mute.has(m.from)&&m.from!=UID)return;if(m.t=='b')return bellGot(m);const mine=m.from==UID,box=document.createElement('div');box.className='chm'+(mine?' me':'');
 const nm=`<b>${esc(mine?'أنت':m.n||'لاعب')}</b>`;
 if(m.t=='v'){box.innerHTML=`${nm}<button class=chplay>▶️ رسالة صوتية</button>${mine?'':`<button class=chmute title="كتم">🔇</button>`}`;const au=new Audio(m.a),pl=box.querySelector('.chplay');pl.onclick=()=>{au.currentTime=0;au.play().catch(()=>{});pl.textContent='🔊 يُشغَّل…'};au.onended=()=>pl.textContent='▶️ أعد التشغيل';if(!mine&&S.chauto!==0)au.play().then(()=>pl.textContent='🔊 يُشغَّل…').catch(()=>{})}
 else box.innerHTML=`${nm}<span class=che>${esc(m.e||'')}</span>${mine?'':`<button class=chmute title="كتم">🔇</button>`}`;
@@ -2167,6 +2168,27 @@ function wakeOff(){try{WAKE&&WAKE.release()}catch(e){}WAKE=null;}
 function wakeSet(v){S.awake=v;save();if(v){wakeOn();toast('💡 ستبقى الشاشة مضاءة')}else{wakeOff();toast('🌙 تُقفل الشاشة حسب إعداد الجهاز')}acc()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)wakeOn()});['pointerdown','keydown'].forEach(e=>addEventListener(e,()=>{if(S.awake!==false&&!WAKE)wakeOn()},{passive:true}));
 setTimeout(wakeOn,800);
+
+// 🔔 جرس التنبيه: يُسمع عند كل اللاعبين وينبّه صاحب الدور، ويلفظ اسمه
+function turnWho(){try{
+if(KG&&KG.mode=='net'&&KG.st&&!KG.st.winner){const st=KG.st,u=st.order[st.turn];return{u,n:st.names[u]}}
+if(TG&&TG.st&&TG.mode=='net'){const st=TG.st,u=st.order[st.turn];if(u)return{u,n:(st.names||{})[u]}}
+const two=(g,nm)=>{if(!g||g.mode!='net'||!g.st)return null;const t=g.st.turn;return{u:t==g.me?UID:'',n:nm[t]}};
+return two(C4,C4&&C4.st?C4.st.names:{})||two(XO,XO&&XO.st?XO.st.names:{})||two(IG,IG?IG.names||{}:{})||{u:'',n:''}}catch(e){return{u:'',n:''}}}
+let BELLT=0;
+function bellRing(){if(!CHAT)return;if(Date.now()-BELLT<6000)return toast('⏳ انتظر قليلًا قبل التنبيه مرة أخرى');const w=turnWho();
+if(w.u&&w.u===UID)return toast('🎯 الدور عندك أنت!');BELLT=Date.now();CHAT.last=0;chatSend('b',w);speakPrime()}
+function bellSnd(){[0,.32,.9,1.22].forEach((t,i)=>tone(i%2?988:1319,.28,'triangle',.18,t))}
+function bellGot(m){const mine=m.from==UID,me=m.tu?m.tu===UID:!mine,tn=me?'أنت':(m.tn||'');bellSnd();
+const box=document.createElement('div');box.className='chm'+(mine?' me':'');box.innerHTML=`<b>${esc(mine?'أنت':m.n||'لاعب')}</b><span class=che>🔔 ${me?'نبّهك: دورك!':tn?'نبّه '+esc(tn):'تنبيه!'}</span>`;
+let st=$('#chst');if(!st){st=document.createElement('div');st.id='chst';document.body.appendChild(st)}st.appendChild(box);while(st.children.length>3)st.firstChild.remove();setTimeout(()=>{box.classList.add('out');setTimeout(()=>box.remove(),400)},4000);
+if(me){vib([200,100,200,100,300]);kPop(`<div class=kpbig style="animation:bellsh .5s 3">🔔</div><div><b>دورك${m.tn?' يا '+esc(kShort(m.tn)):''}!</b><br><small>${esc(m.n||'لاعب')} ينبّهك</small></div>`,'turn',3500)}
+if(m.tn&&S.tts!==false)setTimeout(()=>speak(`${me?'يا ':''}${m.tn}، دورك!`),900)}
+let ARV=null;
+function speak(t){try{const ss=window.speechSynthesis;if(!ss||!S.sound)return;const u=new SpeechSynthesisUtterance(t);u.lang='ar-SA';u.rate=.95;u.pitch=1.05;
+const vs=ss.getVoices();ARV=ARV||vs.find(v=>/^ar/i.test(v.lang));if(ARV)u.voice=ARV;ss.cancel();ss.speak(u)}catch(e){}}
+let SPP=0;function speakPrime(){if(SPP)return;SPP=1;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}
+addEventListener('pointerdown',speakPrime,{once:true,passive:true});try{speechSynthesis.onvoiceschanged=()=>{ARV=null}}catch(e){}
 // 🔄 مزامنة الغرفة: زر يدوي + تلقائيًا عند العودة للبرنامج
 const SYNCF={t:'tRoom',x:'xoRoom',f:'c4Room',i:'idRoom',w:'wcRoom',h:'chRoom'};let SYNCT=0;
 async function roomSync(auto){if(!INV||!FB||Date.now()-SYNCT<2500)return;SYNCT=Date.now();const k=INV.k,code=INV.code,b=$('#syncb');if(b)b.classList.add('spin');
@@ -3792,7 +3814,7 @@ function notes(){clr();const seen=S.nseen||0,pm='Notification'in window?Notifica
 const L=NOTES.map(n=>`<div class="ntc${n.ts>seen?' new':''}"><b>${n.to=='all'?'📢':'💌'} ${esc(n.title||'إشعار')}</b>${n.body?`<p>${esc(n.body)}</p>`:''}<small>${ago(n.ts)}${n.to!='all'?' • لك أنت':''}</small></div>`).join('');
 S.nseen=Math.max(seen,...NOTES.map(n=>n.ts),0);save();
 shell('الإشعارات 🔔',`<div id=notes></div>${pm=='granted'||NAT?'':pm=='na'?'':`<div class="card" style="text-align:center"><p style="margin:0 0 6px">🔔 فعّل إشعارات الجهاز لتصلك الرسائل في شريط الإشعارات أيضًا</p>${pm=='denied'?'<p class=sm>الإشعارات ممنوعة في المتصفح — فعّلها من إعدادات الموقع (رمز القفل بجانب الرابط).</p>':'<button class=big onclick=ntAsk()>🔔 تفعيل الإشعارات</button>'}</div>`}
-${NAT?`<div class=card><h3 style="margin-top:0">📲 نغمة الدعوات والتطبيق مغلق</h3><div class=rtg>${NTONES.map(([k,n])=>`<button class="${(S.ntone||'classic')==k?'on':''}" onclick="natTone('${k}')">${n}</button>`).join('')}</div></div>`:''}<div class=card><h3 style="margin-top:0">💡 الشاشة</h3><p class=sm style="margin-top:0">تبقى الشاشة مضاءة ولا تُقفل ما دام البرنامج مفتوحًا.</p><div class=seg><button class="${S.awake!==false?'on':''}" onclick="wakeSet(true)">💡 تبقى مضاءة</button><button class="${S.awake===false?'on':''}" onclick="wakeSet(false)">🌙 حسب إعداد الجهاز</button></div></div><div class=card><h3 style="margin-top:0">🎵 نغمة الدعوات</h3><p class=sm style="margin-top:0">تُسمع عند وصول دعوة والبرنامج مفتوح. المس نغمة لتسمعها وتختارها.</p><div class=rtg>${RTONES.map((t,i)=>`<button class="${(S.rtone|0)==i?'on':''}" onclick=rtTry(${i})>${t[0]}</button>`).join('')}</div>
+${NAT?`<div class=card><h3 style="margin-top:0">📲 نغمة الدعوات والتطبيق مغلق</h3><div class=rtg>${NTONES.map(([k,n])=>`<button class="${(S.ntone||'classic')==k?'on':''}" onclick="natTone('${k}')">${n}</button>`).join('')}</div></div>`:''}<div class=card><h3 style="margin-top:0">🔔 جرس التنبيه</h3><p class=sm style="margin-top:0">عند ضغط 🔔 في الغرفة يُلفظ اسم صاحب الدور.</p><div class=seg><button class="${S.tts!==false?'on':''}" onclick="S.tts=true;save();speak('مرحبًا، دورك!');acc()">🗣️ لفظ الاسم</button><button class="${S.tts===false?'on':''}" onclick="S.tts=false;save();acc()">🔕 جرس فقط</button></div></div><div class=card><h3 style="margin-top:0">💡 الشاشة</h3><p class=sm style="margin-top:0">تبقى الشاشة مضاءة ولا تُقفل ما دام البرنامج مفتوحًا.</p><div class=seg><button class="${S.awake!==false?'on':''}" onclick="wakeSet(true)">💡 تبقى مضاءة</button><button class="${S.awake===false?'on':''}" onclick="wakeSet(false)">🌙 حسب إعداد الجهاز</button></div></div><div class=card><h3 style="margin-top:0">🎵 نغمة الدعوات</h3><p class=sm style="margin-top:0">تُسمع عند وصول دعوة والبرنامج مفتوح. المس نغمة لتسمعها وتختارها.</p><div class=rtg>${RTONES.map((t,i)=>`<button class="${(S.rtone|0)==i?'on':''}" onclick=rtTry(${i})>${t[0]}</button>`).join('')}</div>
 <details><summary class=sm>📲 تغيير نغمة الإشعار والبرنامج مغلق (من إعدادات الجوال)</summary><p class=sm style="line-height:1.8">${/iPhone|iPad/.test(navigator.userAgent)?'الآيفون لا يسمح باختيار نغمة لإشعارات المواقع — تُستخدم نغمة الإشعارات الافتراضية.':'الإعدادات ← التطبيقات ← <b>Chrome</b> (أو المتصفح الذي تستخدمه) ← الإشعارات ← <b>المواقع</b> ← '+esc(location.host)+' ← <b>الصوت</b> واختر النغمة من نغمات جوالك. وإن ثبّتّ البرنامج على الشاشة الرئيسية: الإعدادات ← التطبيقات ← <b>نجوم الضرب</b> ← الإشعارات ← الصوت.'}</p></details></div>
 ${L||`<div class=card style="text-align:center"><div style="font-size:48px">📭</div><p>لا توجد إشعارات بعد</p></div>`}`)}
 function admWatch(){if(!FB)return;grWatch();gfWatch();invWatch();ntWatch();const C=FB.d.collection('config');
