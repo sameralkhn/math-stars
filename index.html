@@ -319,7 +319,7 @@ svg[class^=mv]{transform-origin:50% 85%}
 .ldr{display:flex;justify-content:space-between;align-items:center;padding:8px 2px;border-bottom:1px solid #eef1f6}.ldr span{display:flex;flex-direction:column;font-weight:700}.ldr small{font-size:11px;color:#8a94a6;font-weight:600}
 .lup{color:#18a959;font-size:18px;direction:ltr}.ldn{color:#e8453c;font-size:18px;direction:ltr}
 .kpbar{width:100%;background:#fff;border-radius:18px;padding:10px;box-shadow:0 -2px 0 #0001,0 6px 14px #0002;position:relative;text-align:center}
-.kpc2{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:8px}.kpc2 button{grid-column:span 2}.kpc2 button:nth-child(4){grid-column:2/span 2}.kpc2 button{border:0;border-radius:14px;height:56px;color:#fff;font:inherit;font-weight:800;font-size:16px;cursor:pointer;box-shadow:0 4px 0 #0003}
+.kpc2{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:8px}.kpc2 button{grid-column:span 2}.kpc2:not(.k4) button:nth-child(4){grid-column:2/span 2}.kpc2.k4{grid-template-columns:repeat(4,1fr)}.kpc2.k4 button{grid-column:auto}.kpc2 button{border:0;border-radius:14px;height:56px;color:#fff;font:inherit;font-weight:800;font-size:16px;cursor:pointer;box-shadow:0 4px 0 #0003}
 .kpx{position:absolute;top:6px;left:8px;border:0;background:#eef1f6;border-radius:50%;width:32px;height:32px;font-size:16px;cursor:pointer}
 .khand .kc.kpk{transform:translateY(-22px) scale(1.08);box-shadow:0 0 0 4px #8a63ff,0 10px 14px #0005;filter:none}
 
@@ -646,12 +646,13 @@ body:has(.kpbar) #chatw,body:has(.kpbar) #invb,body:has(.kpbar) #syncb,body:has(
 .gfp{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:4px 0 8px}.gfp button{border:0;border-radius:12px;background:#fff4d6;font:inherit;font-weight:800;padding:8px 10px;cursor:pointer}.gfbt{display:flex;gap:4px}
 .rsgn{display:block;margin:8px auto 0;border:0;border-radius:12px;background:#f1f3f8;color:#6b7590;font:inherit;font-size:14px;font-weight:800;padding:6px 16px;cursor:pointer}.rsgn:active{background:#ffe1e1;color:#d33}
 .chbell{background:#ffd23f!important}body:has(.ktable) .chbell{display:none!important}.ksync.kbell{left:54px!important;background:#ffd23f!important;border:0;border-radius:50%;box-shadow:0 3px 10px #1b2a5c33;cursor:pointer}@keyframes bellsh{25%{transform:rotate(-18deg)}75%{transform:rotate(18deg)}}
+.kpend{width:100%;background:#fff4d6;border-radius:14px;padding:6px 10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;position:relative;overflow:hidden;box-sizing:border-box}.kpend b{font-size:14px}.kpend i{position:absolute;left:0;bottom:0;height:5px;background:#ff8a1f;width:100%;animation:kpendb 3s linear forwards}@keyframes kpendb{to{width:0}}.kpend .buy{margin:0;padding:6px 12px;font-size:14px}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
-const VER='2.42.2';
+const VER='2.43.0';
 const $=s=>document.querySelector(s),app=$('#app');
 let S={f:{},stars:{},sound:true};
 try{Object.assign(S,JSON.parse(localStorage.getItem('mt')||'{}'))}catch(e){}
@@ -1436,10 +1437,10 @@ function sqA(el,v){const g=GX,ok=v==g.a*g.b;optOff(g.a*g.b);rec(g.a,g.b,ok);g.r+
 // الدخول برسوم يحددها المدير، والفائز يأخذ مكافأة = الرسوم + 25% (لا تُسترد الرسوم، ولا يأخذ من ذهب الآخرين). ضد الكمبيوتر، أو مع العائلة من عدة أجوال (rooms/{code} بنوع cards)
 let FEE=1500,BONUS=1875;const KC={r:'#e8453c',y:'#ffc531',g:'#18a959',b:'#2e8bff',p:'#8e3fd1'},KN={r:'أحمر',y:'أصفر',g:'أخضر',b:'أزرق',p:'بنفسجي'};
 let KG=null;
-function kDeck(){const d=[];for(const c of 'rygbp'){d.push(c+'0');for(let k=0;k<2;k++){for(let n=1;n<=9;n++)d.push(c+n);d.push(c+'S',c+'R',c+'D')}}for(let k=0;k<4;k++)d.push('W','W4','WX','WR','WS');return sh(d)}
+function kDeck(c5){const d=[];for(const c of c5?'rygbp':'rygb'){d.push(c+'0');for(let k=0;k<2;k++){for(let n=1;n<=9;n++)d.push(c+n);d.push(c+'S',c+'R',c+'D')}}for(let k=0;k<4;k++)d.push('W','W4','WX','WR','WS');return sh(d)}
 const kWild=c=>c[0]=='W',kVal=c=>c.slice(1);
 const kCan=(c,st)=>kWild(c)||c[0]==st.color||kVal(c)==kVal(st.disc[st.disc.length-1]);
-function kNew(ids,names){const st={order:ids,names,hands:{},deck:kDeck(),disc:[],dir:1,turn:0,one:{},drew:null,winner:null,msg:'',ts:Date.now()};
+function kNew(ids,names,o){const c5=!!(o?o.c5:S.kc5);const st={c5,order:ids,names,hands:{},deck:kDeck(c5),disc:[],dir:1,turn:0,one:{},drew:null,winner:null,msg:'',ts:Date.now()};
 ids.forEach(u=>st.hands[u]=st.deck.splice(0,5));let f;do{f=st.deck.shift();if(kWild(f)||/[SRD]/.test(kVal(f))){st.deck.push(f);f=null}}while(!f);st.disc.push(f);st.color=f[0];return st}
 function kDraw(st,u,n){for(let i=0;i<n;i++){if(!st.deck.length){const top=st.disc.pop();st.deck=sh(st.disc);st.disc=[top]}if(st.deck.length)st.hands[u].push(st.deck.shift())}}
 const kNext=(st,k=1)=>((st.turn+st.dir*k)%st.order.length+st.order.length)%st.order.length;
@@ -1447,19 +1448,21 @@ const kNext=(st,k=1)=>((st.turn+st.dir*k)%st.order.length+st.order.length)%st.or
 // سجل الأحداث: كل حركة ناجحة تُضاف إلى st.log (آخر 80)
 function kLogAdd(st,m,c){st.log=st.log||[];st.log.push({m,c:c||'',t:Date.now()});if(st.log.length>80)st.log.splice(0,st.log.length-80)}
 function kMove(st,u,mv){const n0=st.disc.length,ok=kMove0(st,u,mv);if(ok)kLogAdd(st,st.msg,st.disc.length>n0?st.disc[st.disc.length-1]:(mv.t=='draw'?'draw':''));return ok}
-function kMove0(st,u,mv){const me=st.order[st.turn];if(me!==u||st.winner)return false;const h=st.hands[u],nm=st.names[u];
+function kMove0(st,u,mv){if(mv.t=='end'){const hu=st.order[st.turn];if(st.winner||(!st.c5&&!st.pend)||(hu!==u&&!mv.force))return false;const was=!!st.pend;delete st.pend;st.drew=null;st.turn=kNext(st);st.msg=st.names[hu]+(was?' أنهى دوره':' ⏱️ انتهى وقته');return true}
+const me=st.order[st.turn];if(me!==u||st.winner)return false;const h=st.hands[u],nm=st.names[u];
+if(mv.t=='draw'&&st.pend)return false;
 if(mv.t=='draw'){if(st.drew)return false;kDraw(st,u,1);const c=h[h.length-1];if(kCan(c,st)){st.drew=c;st.msg=nm+' سحب ورقة'}else{st.drew=null;st.msg=nm+' سحب ومرّر';st.turn=kNext(st)}delete st.one[u];return true}
 if(mv.t=='pass'){if(!st.drew)return false;st.drew=null;st.msg=nm+' مرّر';st.turn=kNext(st);return true}
-const c=mv.c,i=h.indexOf(c);if(i<0||!kCan(c,st)||(st.drew&&c!==st.drew))return false;h.splice(i,1);st.disc.push(c);st.drew=null;st.color=kWild(c)?(mv.col||'r'):c[0];
+const c=mv.c,i=h.indexOf(c);if(i<0||!kCan(c,st)||(st.drew&&c!==st.drew))return false;const pn=st.pend?st.pend.n:0;delete st.pend;h.splice(i,1);st.disc.push(c);st.drew=null;st.color=kWild(c)?(mv.col||'r'):c[0];
 const v=kVal(c),n=st.order.length;let msg=nm+' لعب';
-if(h.length==1&&!st.one[u]){kDraw(st,u,2);msg=nm+' نسي أن يقول «ورقة!» فسحب 2'}
+if(h.length==1&&!st.one[u]&&!pn){kDraw(st,u,2);msg=nm+' نسي أن يقول «ورقة!» فسحب 2'}
 if(!h.length){st.winner=u;st.msg=nm+' فاز!';return true}
 if(h.length>1)delete st.one[u];
 if(v=='R'){st.dir*=-1;if(n==2)st.turn=kNext(st);msg+=' (⇄ عكس الاتجاه)'}
 else if(v=='S'){st.turn=kNext(st);msg+=' (⊘ تخطّي '+st.names[st.order[st.turn]]+')'}
 else if(v=='X'){st.dir*=-1;const nx=st.order[kNext(st)];kDraw(st,nx,4);st.turn=kNext(st);msg+=` (⇄ عكس الاتجاه و${st.names[nx]} يسحب 4 أوراق)`}
 else if(v=='D'||v=='4'){const nx=st.order[kNext(st)];kDraw(st,nx,v=='D'?2:4);st.turn=kNext(st);msg+=v=='D'?` (${st.names[nx]} يسحب ورقتين)`:` (${st.names[nx]} يسحب 4 أوراق)`}
-if(kWild(c))msg+=' • اللون '+KN[st.color];st.turn=kNext(st);st.msg=msg;return true}
+if(kWild(c))msg+=' • اللون '+KN[st.color];if(pn)msg+=` (الورقة ${pn+1})`;if(st.c5&&pn<2&&/^\d$/.test(v)&&h.some(x=>kCan(x,st))){st.pend={u,t:Date.now(),n:pn+1};msg+=' ⚡'}else st.turn=kNext(st);st.msg=msg;return true}
 // ----- الواجهة -----
 function cardsHome(){clr();gFeeSet('cardsHome');cpOff&&cpOff();if(KG&&KG.uns){KG.uns();KG=null}const g=GD(),can=g>=FEE,m=S.km||'bot',nb=S.kb||2;
 const b=(v,l)=>`<button class="${m==v?'on':''}" onclick="S.km='${v}';save();cardsHome()">${l}</button>`;
@@ -1470,7 +1473,7 @@ let body=m=='bot'?`<h3>عدد اللاعبين الآليين</h3><div class=seg
 shell('آخر ورقة 🃏',`<div id=kx></div><div class="card kintro"><div class=kfan>${['r7','yR','gD','bS','W4','WX'].map((c,i)=>kCard(c,'',`style="transform:rotate(${(i-2.5)*11}deg) translateY(${Math.abs(i-2.5)*6}px)"`)).join('')}</div>
 <p class=sm>طابِق اللون أو الرقم، واستعمل أوراق ⊘ التخطّي و⇄ العكس و+2 و🌈. وورقتا <b>⇄ و⊘ الملوّنتان</b> تعكس أو تمنع وتختار اللون، والورقة <b>«عكس +4»</b> تعكس الاتجاه، ويسحب اللاعب الذي يصبح بعدك 4 أوراق، وتختار اللون. من تبقى معه ورقة واحدة يضغط <b>«ورقة!»</b> وإلا سحب ورقتين. أول من يُنهي أوراقه يفوز بالمكافأة!</p>
 <div class=kfee>🎟️ رسوم المشاركة: <b>🪙 ${FEE}</b> • رصيدك: <b class="${can?'':'kno'}">🪙 ${g.toLocaleString('en')}</b></div>${can?'':`<p class=kno>تحتاج 🪙 ${(FEE-g).toLocaleString('en')} إضافية — اجمعها من الألعاب والمسابقات 💪</p>`}${kFeeNote()}
-<div class=seg>${b('bot','🤖 ضد الكمبيوتر')+b('net','📱 مع العائلة')}</div>${back}${body}</div>`)}
+<div class=seg>${b('bot','🤖 ضد الكمبيوتر')+b('net','📱 مع العائلة')}</div><h3 style="margin:8px 0 4px">🎨 عدد الألوان</h3><div class=seg><button class="${S.kc5?'':'on'}" onclick="S.kc5=0;save();cardsHome()">4 ألوان</button><button class="${S.kc5?'on':''}" onclick="S.kc5=1;save();cardsHome()">5 ألوان ⚡ سريعة</button></div><p class=sm style="margin:2px 0 8px">${S.kc5?'⚡ 5 ألوان سريعة: لديك 3 ثوانٍ لتلعب وإلا انتقل الدور لمن بعدك، وبعد ورقة رقم يمكنك لعب ورقة ثانية وثالثة بفاصل ثانيتين.':'الألوان: أحمر، أصفر، أخضر، أزرق، دون وقت محدد.'}${m=='net'?' (يُطبَّق اختيار من يبدأ الطاولة)':''}</p>${back}${body}</div>`)}
 async function kRejoin(code){try{const d=await roomRef(code).get(),r=d.exists?d.data():null;if(!r||r.kind!='cards'||!(r.names||{})[UID]){S.klast=null;save();toast('انتهت هذه الطاولة');return cardsHome()}kRoom(code)}catch(e){netErr(e)}}
 const KSYM={S:'⊘',R:'⇄',D:'+2','4':'+4'};
 function kCard(c,cls='',attr=''){const tg=/data-c/.test(attr)&&KG&&KG.nxn&&/[DS4]$/.test(c)?`<b class=kto>➜ ${KG.nxn}</b>`:/data-c/.test(attr)&&KG&&KG.pvn&&c=='WX'?`<b class=kto>➜ ${KG.pvn}</b>`:'';return kCard0(c,cls,attr).replace(/<\/div>$/,tg+'</div>')}
@@ -1485,14 +1488,14 @@ function kBotStart(){const nb=S.kb||2;const key='bot'+Date.now();if(!kPay(key))r
 KG={mode:'bot',key,st:kNew(ids,names),me:'me',pot:FEE*ids.length};kRender();kBotTick()}
 function kBotTick(){const g=KG;if(!g||g.mode!='bot'||g.st.winner)return;const st=g.st,u=st.order[st.turn];if(u=='me')return;
 later(()=>{if(KG!==g||st.winner||st.order[st.turn]!==u)return;const h=st.hands[u];let c=h.filter(x=>kCan(x,st)&&!kWild(x)).sort((a,b)=>(/[SRD]/.test(kVal(b))?1:0)-(/[SRD]/.test(kVal(a))?1:0))[0]||h.find(x=>kCan(x,st));
-if(h.length==2)st.one[u]=1;if(c)kMove(st,u,{t:'play',c,col:kBest(h)});else{kMove(st,u,{t:'draw'});if(st.drew){const d=st.drew;kMove(st,u,{t:'play',c:d,col:kBest(h)})}}
+if(h.length==2)st.one[u]=1;if(st.pend){if(c&&Math.random()<.75)kMove(st,u,{t:'play',c,col:kBest(h)});else kMove(st,u,{t:'end'})}else if(c)kMove(st,u,{t:'play',c,col:kBest(h)});else{kMove(st,u,{t:'draw'});if(st.drew){const d=st.drew;kMove(st,u,{t:'play',c:d,col:kBest(h)})}}
 kRender();if(st.winner)return kEnd();kBotTick()},950+R(500))}
 const kBest=h=>{const n={r:0,y:0,g:0,b:0,p:0};h.forEach(c=>{if(!kWild(c))n[c[0]]++});return Object.keys(n).sort((a,b)=>n[b]-n[a])[0]};
 // حركة اللاعب
 function kPlay(c){const g=KG,st=g.st;if(st.order[st.turn]!==g.me||st.winner)return;if(!kCan(c,st)||(st.drew&&c!==st.drew))return oops();
 if(kWild(c))return kPick(c);kDo({t:'play',c})}
 function kPick(c){const b=$('.kbtns');if(!b)return;document.querySelectorAll('.khand .kc').forEach(e=>{const on=e.getAttribute('onclick')==`kPlay('${c}')`;e.classList.toggle('kpk',on);if(on)e.parentNode.scrollLeft=e.offsetLeft-e.parentNode.clientWidth/2+e.clientWidth/2});
-b.innerHTML=`<div class=kpbar><b>🌈 اختر اللون:</b>${c=='W4'&&KG.nxn?`<p class=kpto>🎁 +4 أوراق ستذهب إلى <b>${KG.nxn}</b></p>`:''}${c=='WS'&&KG.nxn?`<p class=kpto>⊘ يُمنع <b>${KG.nxn}</b> من دوره</p>`:''}${c=='WR'?`<p class=kpto>⇄ ينعكس الاتجاه</p>`:''}${c=='WX'&&KG.pvn?`<p class=kpto>⇄ ينعكس الاتجاه و🎁 +4 أوراق تذهب إلى <b>${KG.pvn}</b></p>`:''}<div class=kpc2>${'rygbp'.split('').map(k=>`<button style="background:${KC[k]}" aria-label="${KN[k]}" onclick="kPickDone('${c}','${k}')">${KN[k]}</button>`).join('')}</div><button class=kpx onclick=kPickClose() aria-label="إغلاق">✖</button></div>`;b.scrollIntoView({behavior:'smooth',block:'end'});
+b.innerHTML=`<div class=kpbar><b>🌈 اختر اللون:</b>${c=='W4'&&KG.nxn?`<p class=kpto>🎁 +4 أوراق ستذهب إلى <b>${KG.nxn}</b></p>`:''}${c=='WS'&&KG.nxn?`<p class=kpto>⊘ يُمنع <b>${KG.nxn}</b> من دوره</p>`:''}${c=='WR'?`<p class=kpto>⇄ ينعكس الاتجاه</p>`:''}${c=='WX'&&KG.pvn?`<p class=kpto>⇄ ينعكس الاتجاه و🎁 +4 أوراق تذهب إلى <b>${KG.pvn}</b></p>`:''}<div class="kpc2${KG.st.c5?'':' k4'}">${(KG.st.c5?'rygbp':'rygb').split('').map(k=>`<button style="background:${KC[k]}" aria-label="${KN[k]}" onclick="kPickDone('${c}','${k}')">${KN[k]}</button>`).join('')}</div><button class=kpx onclick=kPickClose() aria-label="إغلاق">✖</button></div>`;b.scrollIntoView({behavior:'smooth',block:'end'});
 KG.pick=1;backGuard(()=>{KG.pick=0;kRender()})}
 function kPickClose(){KG.pick=0;KGB();kRender()}
 function kPickDone(c,k){KG.pick=0;KGB();kDo({t:'play',c,col:k})}
@@ -1507,10 +1510,16 @@ function kTheme(){const w=document.createElement('div');w.className='askw show';
 function kRender(){const g=KG,st=g.st;if(!st)return;const me=g.me,my=st.hands[me]||[],myTurn=st.order[st.turn]===me&&!st.winner,top=st.disc[st.disc.length-1],n=st.order.length;
 const opp=kRing(st,me);
 shell('آخر ورقة 🃏',`<div id=kx></div>${opp}<div class="ktable${myTurn?' kmyt':''}" style="--kc:${KC[st.color]};${kTbg()}"><button class=klogb onclick=kLogPop() aria-label="سجل الأحداث">📜<small>السجل</small></button>${KG.mode=='net'?'<button id=syncb class=ksync onclick=roomSync(false) aria-label="مزامنة">🔄</button>'+(chatOK()?'<button class="ksync kbell" onclick=bellRing() aria-label="تنبيه صاحب الدور">🔔</button>':''):''}<button class="klogb ktheme" onclick=kTheme() aria-label="لون الطاولة">🎨<small>اللون</small></button>${myTurn?'<div class=kme><i>👇</i><b>دورك</b></div>':''}<span class=kdot title="اللون المطلوب: ${KN[st.color]}" style="background:${KC[st.color]}"></span><div class=kpile>${kCard(top,'ktop')}</div>
-<button class=kdeck onclick="kDo({t:'draw'})" ${myTurn&&!st.drew?'':'disabled'}><span>🂠</span><small>سحب</small></button><span class=kdir>${st.dir>0?'↻':'↺'}</span></div>
-<p class=kmsg>${esc(kSm(st.msg,st))}</p>${myTurn?'<div class=kglow></div>':''}<div class=ktrow><div id=dockslot></div><p class="kturn${myTurn?' me':''}">${st.winner?'':myTurn?'🎯 دورك!'+(st.drew?' العب الورقة التي سحبتها أو مرّر':''):'⏳ دور '+esc(kShort(st.names[st.order[st.turn]]))}</p></div>
+<button class=kdeck onclick="kDo({t:'draw'})" ${myTurn&&!st.drew&&!st.pend?'':'disabled'}><span>🂠</span><small>سحب</small></button><span class=kdir>${st.dir>0?'↻':'↺'}</span></div>
+<p class=kmsg>${esc(kSm(st.msg,st))}</p>${myTurn?'<div class=kglow></div>':''}<div class=ktrow><div id=dockslot></div><p class="kturn${myTurn?' me':''}">${st.winner?'':myTurn&&st.pend?'⚡ ورقة أخرى؟':myTurn?'🎯 دورك!'+(st.drew?' العب الورقة التي سحبتها أو مرّر':''):'⏳ دور '+esc(kShort(st.names[st.order[st.turn]]))}</p></div>
 ${(()=>{const n=st.order.length,mi=st.order.indexOf(me);if(mi<0||n<2)return'';const nx=st.order[((mi+st.dir)%n+n)%n],nn=nx===me?'أنت':esc(kShort(st.names[nx]));KG.nxn=nn;{const pv=st.order[((mi-st.dir)%n+n)%n];KG.pvn=pv===me?'أنت':esc(kShort(st.names[pv]))}return `<div class=knext>👉 بعدك: <b>${nn}</b> <span>🃏 ${st.hands[nx].length}</span> <i>${st.dir>0?'↻':'↺'}</i><small>هو من يأخذ +2/+4 ويُتخطّى ⊘</small></div>`})()}<div class=khand id=khand>${kSort(my).map((c,i,A)=>kCard(c,(i&&A[i-1][0]!==c[0]?'kgrp ':'')+(myTurn&&kCan(c,st)&&(!st.drew||c==st.drew)?'kok':''),`onclick="kPlay('${c}')" data-c="${c}"`)+'').join('')}</div><p class=kmine>🃏 أوراقي: <b>${my.length}</b></p>
-<div class=kbtns>${myTurn&&st.drew?`<button class=buy onclick="kDo({t:'pass'})">⏭️ مرّر</button>`:''}${my.length==2&&myTurn&&!(st.one||{})[me]?`<button class="buy kone" onclick=kOne()>🙋 ورقة!</button>`:''}${g.mode=='net'&&!myTurn&&!st.winner&&Date.now()-(st.ts||0)>30000?`<button class="buy kskip" onclick=kSkip()>⏭️ تخطَّ دور ${esc(st.names[st.order[st.turn]]||'')}</button>`:''}</div><p class=sm style="text-align:center">🏆 الجائزة: 🪙 ${(g.pot||0).toLocaleString('en')}</p>`);if(!g.pick)KGB();kAlerts();const sl=$('#kshl');if(sl)sl.innerHTML=kLogRows()}
+<div class=kbtns>${myTurn&&st.c5?`<div class=kpend><b>${st.pend?`⚡ ورقة أخرى خلال ثانيتين (${st.pend.n}/3)`:'⏱️ العب خلال 3 ثوانٍ'}</b><i style="animation-duration:${st.pend?2:3}s"></i>${st.pend?`<button class=buy onclick="kDo({t:'end'})">⏭️ إنهاء الدور</button>`:''}</div>`:''}${myTurn&&st.drew?`<button class=buy onclick="kDo({t:'pass'})">⏭️ مرّر</button>`:''}${my.length==2&&myTurn&&!(st.one||{})[me]?`<button class="buy kone" onclick=kOne()>🙋 ورقة!</button>`:''}${g.mode=='net'&&!myTurn&&!st.winner&&Date.now()-(st.ts||0)>30000?`<button class="buy kskip" onclick=kSkip()>⏭️ تخطَّ دور ${esc(st.names[st.order[st.turn]]||'')}</button>`:''}</div><p class=sm style="text-align:center">🏆 الجائزة: 🪙 ${(g.pot||0).toLocaleString('en')}</p>`);if(!g.pick)KGB();kAlerts();kPendTimer();const sl=$('#kshl');if(sl)sl.innerHTML=kLogRows()}
+
+// ⚡ وضع 5 ألوان: 3 ثوانٍ لبدء الدور، وحتى 3 أوراق بفاصل ثانيتين، وإلا ينتقل الدور تلقائيًا دون عقوبة
+function kPendTimer(){const g=KG,st=g&&g.st;if(!st)return;clearTimeout(g.pto);if(!st.c5||st.winner)return;const hu=st.order[st.turn],p=st.pend,
+key=[st.turn,st.disc.length,st.deck.length,p?p.n:0,st.drew||'',(st.hands[hu]||[]).length].join(':');if(g.pk!==key){g.pk=key;g.pt0=Date.now();if(p&&hu===g.me){kPop(`⚡ <b>يمكنك لعب ورقة ${p.n==1?'ثانية':'ثالثة'}!</b> <small>خلال ثانيتين</small>`,'turn',1600);vib(40)}}
+const mine=hu===g.me;if(g.mode=='bot'&&!mine)return;const dur=(p?2000:3000)+(mine?0:3500),left=Math.max(0,dur-(Date.now()-g.pt0));
+g.pto=setTimeout(()=>{if(KG!==g||g.pk!==key)return;if(g.pick&&mine)return kPendTimer();if(g.mode=='net')kTx(s=>s.order[s.turn]===hu&&kMove(s,UID,{t:'end',force:!mine}));else kDo({t:'end'})},left)}
 // النتيجة النهائية لجلسة الغرفة
 function finBoard(title,icon,rows,draws,rounds,back){rows=rows.slice().sort((a,b)=>b.w-a.w);const top=rows[0],tie=rows.length>1&&rows[1].w==top.w,md=['🥇','🥈','🥉'];backRelease();
 if(top&&top.me&&!tie){kSfx('win');clap(25);cpRain()}else kSfx('rev');
@@ -1618,7 +1627,7 @@ if(g.paid!==key){g.paid=key;g.ended=0;if(!kPay(key))toast('⚠️ رصيدك ل�
 function kLobby(){const r=KG.room||{},ns=r.names||{},host=r.host==UID;shell('طاولة آخر ورقة 🃏',`<div id=kx></div><div class="card cpt"><p class=sm>رقم الطاولة:</p><div class=cpcode dir=ltr>${KG.code}</div><p class=sm>يفتح كل لاعب «آخر ورقة ← 📱 مع العائلة» ويكتب هذا الرقم. رسوم كل لاعب 🪙 ${FEE}، والفائز يأخذ الكل.</p>
 <h3>اللاعبون (${Object.keys(ns).length}/6)</h3><div class=cppl>${Object.keys(ns).map(u=>`<span>${esc(ns[u])}${u==r.host?' 👑':''}</span>`).join('')}</div>${host?`<button class=big ${Object.keys(ns).length>=2?'':'disabled'} onclick=kStart()>🃏 ابدأ اللعبة</button>`:'<p>⏳ بانتظار صاحب الطاولة ليبدأ…</p>'}</div>`)}
 function kStart(){const r=KG.room,ids=sh(Object.keys(r.names));const st=kNew(ids,r.names);roomRef(KG.code).update(Object.assign(st,{state:'play',started:Date.now()})).catch(netErr)}
-function kTx(fn){const ref=roomRef(KG.code);return FB.d.runTransaction(async tx=>{const d=await tx.get(ref),s=d.data();if(!fn(s))throw 'no';s.ts=Date.now();if(s.winner)s.state='end';tx.update(ref,{log:s.log||[],hands:s.hands,deck:s.deck,disc:s.disc,color:s.color,turn:s.turn,dir:s.dir,one:s.one||{},drew:s.drew||null,winner:s.winner||null,msg:s.msg,ts:s.ts,state:s.state})}).then(()=>tone(660,.08,'triangle',.12)).catch(e=>{if(e!=='no')netErr(e);else oops()})}
+function kTx(fn){const ref=roomRef(KG.code);return FB.d.runTransaction(async tx=>{const d=await tx.get(ref),s=d.data();if(!fn(s))throw 'no';s.ts=Date.now();if(s.winner)s.state='end';tx.update(ref,{pend:s.pend||null,log:s.log||[],hands:s.hands,deck:s.deck,disc:s.disc,color:s.color,turn:s.turn,dir:s.dir,one:s.one||{},drew:s.drew||null,winner:s.winner||null,msg:s.msg,ts:s.ts,state:s.state})}).then(()=>tone(660,.08,'triangle',.12)).catch(e=>{if(e!=='no')netErr(e);else oops()})}
 setInterval(()=>{const g=KG;if(g&&g.mode=='net'&&g.st&&g.st.order&&!g.st.winner&&!g.pick&&$('.khand')&&g.st.order[g.st.turn]!==UID&&Date.now()-(g.st.ts||0)>30000&&!$('.kbtns .kskip'))kRender()},5000);
 function kSkip(){kTx(s=>{if(s.winner)return false;s.drew=null;s.msg='تم تخطّي '+s.names[s.order[s.turn]]+' (لم يلعب)';kLogAdd(s,s.msg,'skip');s.turn=kNext(s);return true})}
 // ===== 🦖 الهروب من الديناصور: حلّ المسائل لتأخذ طاقة وتركض أسرع، واقفز فوق مخاطر الغابة =====
