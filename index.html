@@ -1462,7 +1462,7 @@ if(v=='R'){st.dir*=-1;if(n==2)st.turn=kNext(st);msg+=' (⇄ عكس الاتجا�
 else if(v=='S'){st.turn=kNext(st);msg+=' (⊘ تخطّي '+st.names[st.order[st.turn]]+')'}
 else if(v=='X'){st.dir*=-1;const nx=st.order[kNext(st)];kDraw(st,nx,4);st.turn=kNext(st);msg+=` (⇄ عكس الاتجاه و${st.names[nx]} يسحب 4 أوراق)`}
 else if(v=='D'||v=='4'){const nx=st.order[kNext(st)];kDraw(st,nx,v=='D'?2:4);st.turn=kNext(st);msg+=v=='D'?` (${st.names[nx]} يسحب ورقتين)`:` (${st.names[nx]} يسحب 4 أوراق)`}
-if(kWild(c))msg+=' • اللون '+KN[st.color];if(pn)msg+=` (الورقة ${pn+1})`;if(st.c5&&pn<2&&/^\d$/.test(v)&&h.some(x=>kCan(x,st))){st.pend={u,t:Date.now(),n:pn+1};msg+=' ⚡'}else st.turn=kNext(st);st.msg=msg;return true}
+if(kWild(c))msg+=' • اللون '+KN[st.color];if(pn)msg+=` (الورقة ${pn+1})`;if(st.c5&&pn<2&&!kWild(c)&&/^\d$/.test(v)&&h.some(x=>kCan(x,st))){st.pend={u,t:Date.now(),n:pn+1};msg+=' ⚡'}else st.turn=kNext(st);st.msg=msg;return true}
 // ----- الواجهة -----
 function cardsHome(){clr();gFeeSet('cardsHome');cpOff&&cpOff();if(KG&&KG.uns){KG.uns();KG=null}const g=GD(),can=g>=FEE,m=S.km||'bot',nb=S.kb||2;
 const b=(v,l)=>`<button class="${m==v?'on':''}" onclick="S.km='${v}';save();cardsHome()">${l}</button>`;
