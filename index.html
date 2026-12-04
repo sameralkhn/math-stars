@@ -651,7 +651,7 @@ body:has(.kpbar) #chatw,body:has(.kpbar) #invb,body:has(.kpbar) #syncb,body:has(
 <body>
 <div id="app"></div>
 <script>
-const VER='2.41.1';
+const VER='2.42.0';
 const $=s=>document.querySelector(s),app=$('#app');
 let S={f:{},stars:{},sound:true};
 try{Object.assign(S,JSON.parse(localStorage.getItem('mt')||'{}'))}catch(e){}
@@ -1603,7 +1603,7 @@ const add=cur.my-P.my;if(add>0){const left=P.hand.slice(),nw=[];cur.hand.forEach
 // ورقة واحدة عند أحد الخصوم
 st.order.forEach(u=>{if(u!==me&&cur.cnt[u]==1&&P.cnt[u]>1){later(()=>{kPop(`⚠️ <b>${nm(u)}</b> بقيت معه <b>ورقة واحدة!</b>`,'warn',1800);kSfx('one');vib(100)},cur.dl>P.dl?1900:200)}});
 // صار دوري
-if(cur.turn===me&&P.turn!==me){later(()=>{if(KG!==g||g.st.order[g.st.turn]!==me)return;kPop(`🎯 <b>دورك يا ${esc(st.names[me]||NM())}!</b> <small>طابِق اللون <b style="color:${KC[st.color]}">${KN[st.color]}</b> أو الرقم</small>`,'turn',2200);kSfx('turn');vib([60,40,60]);say('دورك');
+if(cur.turn===me&&P.turn!==me){later(()=>{if(KG!==g||g.st.order[g.st.turn]!==me)return;kPop(`🎯 <b>دورك يا ${esc(st.names[me]||NM())}!</b> <small>طابِق اللون <b style="color:${KC[st.color]}">${KN[st.color]}</b> أو الرقم</small>`,'turn',2200);kSfx('turn');vib([60,40,60]);sayTurn(st.names[me]);
  document.title='🎯 دورك! — آخر ورقة';later(()=>document.title='نجوم الضرب',4000)},cur.dl>P.dl&&P.turn!==me?1250:250)}}
 // مع العائلة: طاولة برقم، وكل حركة عبر Firestore
 async function kCreate(){if(!netOK())return;const n=($('#kn').value||'').trim();if(!n)return toast('✏️ اكتب اسمك أولًا');S.cpme=n;save();try{let code=null;for(const c of [...sh([10,20,30,40,50,60,70,80,90]),...sh([11,22,33,44,55,66,77,88,99])]){const d=await roomRef(String(c)).get(),r=d.exists?d.data():null;if(!r||Date.now()-(r.ts||0)>3*3600e3||(r.state=='end'&&Date.now()-(r.ts||0)>600e3)){code=String(c);break}}if(!code)code=String(100+R(900));
@@ -1787,7 +1787,7 @@ if(ln!==P.ln&&ln>=0){g.ltUntil=Date.now()+1500;later(()=>{if(TG===g)tRender()},1
 else if(cur.tl>P.tl)kSfx('card');
 if(cur.phase=='play'&&P.phase=='trump'){kPop(`👑 <b>${esc(kShort(st.names[st.order[st.bid.s]]))}</b> اشترى <b>${st.bid.v}</b> • الطرنيب <b style="color:${TSC[st.trump]}">${TS[st.trump]} ${TSN[st.trump]}</b>`,'give',2400);kSfx('wild')}
 if(cur.phase=='roundEnd'&&P.phase!='roundEnd')kSfx(st.res.made==(st.res.bt==ms%2)?'win':'bad');
-if(st.turn===ms&&(P.turn!==ms||P.phase!==cur.phase)&&['bid','trump','play'].includes(st.phase))later(()=>{if(TG!==g||g.st.turn!==ms)return;kSfx('turn');vib([60,40,60]);kPop('🎯 <b>دورك!</b>','turn',1400)},ln!==P.ln?1500:200)}
+if(st.turn===ms&&(P.turn!==ms||P.phase!==cur.phase)&&['bid','trump','play'].includes(st.phase))later(()=>{if(TG!==g||g.st.turn!==ms)return;kSfx('turn');vib([60,40,60]);kPop('🎯 <b>دورك!</b>','turn',1400);sayTurn((g.st.names||{})[g.me])},ln!==P.ln?1500:200)}
 async function tLeaveAsk(){if(await ask('لن تُعاد رسوم المشاركة.',{title:'مغادرة اللعبة؟',icon:'🚪',ok:'نعم، اخرج',no:'أكمل اللعب',danger:1})){if(TG&&TG.uns)TG.uns();TG=null;history.back()}else backGuard(tLeaveAsk)}
 function tLogPop(){const st=TG&&TG.st;if(!st)return;$('.ksheetw')&&$('.ksheetw').remove();const d=document.createElement('div');d.className='ksheetw';d.onclick=e=>{if(e.target===d)kSheetClose(d)};const L=(st.log||[]).slice().reverse();
 d.innerHTML=`<div class=ksheet><div class=kgrab></div><div class=kshh><b>📜 سجل الأحداث</b><button class=kpx onclick="kSheetClose(this.closest('.ksheetw'))" aria-label="إغلاق">✖</button></div><div class=kshl>${L.length?L.map((x,i)=>`<div class="klr${i==0?' new':''}"><span class=klic>${x.c=='trick'?'🃏':'•'}</span><span>${esc(kSm(x.m,st))}</span><small>${new Date(x.t).toLocaleTimeString('ar-SA-u-nu-latn',{hour:'numeric',minute:'2-digit'})}</small></div>`).join(''):'<p>لا أحداث بعد</p>'}</div></div>`;document.body.appendChild(d);requestAnimationFrame(()=>d.classList.add('show'))}
@@ -1839,7 +1839,7 @@ else pan=`<p class="kturn${myT?' me':''}">${myT?(g.mode=='local'?`دور ${st.tu
 shell('إكس أو ❌⭕',`<div id=xx></div><div class=xosc><span class="${st.turn=='X'&&!r?'on':''}"><i class=xx>✕</i> ${nm('X')}<b>${st.sc.X}</b></span><span>🤝<b>${st.sc.D}</b></span><span class="${st.turn=='O'&&!r?'on':''}"><i class=xoo>◯</i> ${nm('O')}<b>${st.sc.O}</b></span></div>
 <div class=xob>${[...st.b].map((c,i)=>`<button class="xoc${r&&r.l.includes(i)?' xw':''}${g.q&&g.q.i==i?' xsel':''}" ${c=='.'&&myT&&!g.q?'':'disabled'} onclick=xoTap(${i})>${c=='X'?'<i class=xx>✕</i>':c=='O'?'<i class=xoo>◯</i>':''}</button>`).join('')}</div><div id=xop class=card>${pan}</div>`);
 if(r&&!g.done){g.done=1;if(r.w=='D')kSfx('rev');else if(g.mode=='local'||r.w==g.me){kSfx('win');good();clap(14);cpRain();if(g.mode=='bot')award(g.lv);if(g.mode!='local')gWinPay('xo')}else kSfx('bad')}
-if(g.mode=='net'&&myT&&g.pt!==st.turn+st.b){kSfx('turn');vib(60)}g.pt=st.turn+st.b;
+if(g.mode=='net'&&myT&&g.pt!==st.turn+st.b){kSfx('turn');vib(60);if(g.pt)sayTurn(st.names[g.me])}g.pt=st.turn+st.b;
 if(g.mode=='bot'&&!r&&st.turn=='O'){clearTimeout(g.bt);g.bt=setTimeout(()=>{if(XO!==g||st.turn!='O')return;xoPut(xoBest(st.b,'O',g.lv))},650)}}
 function xoTap(i){const g=XO,st=g.st;if(st.b[i]!='.'||g.q)return;if(g.math){const f=pick();g.q={i,a:f[0],b:f[1]};return xoRender()}xoPut(i)}
 function xoAns(el,v){const g=XO,q=g.q;if(!q)return;const ok=v==q.a*q.b;rec(q.a,q.b,ok);document.querySelectorAll('#xop .opt').forEach(o=>o.disabled=true);el.classList.add(ok?'ok':'no');
@@ -1885,7 +1885,7 @@ const can=myT&&!g.q;let cells='';for(let i=0;i<42;i++){const p=st.b[i],rw=(i/C4W
 shell('الأربعة تربح 🔴',`<div id=c4x></div><div class=xosc><span class="${st.turn=='R'&&!r?'on':''}"><i class="c4d R sm"></i> ${nm('R')}<b>${st.sc.R}</b></span><span>🤝<b>${st.sc.D}</b></span><span class="${st.turn=='Y'&&!r?'on':''}"><i class="c4d Y sm"></i> ${nm('Y')}<b>${st.sc.Y}</b></span></div>
 <div class="c4b${can?' my':''}">${cells}</div><div id=c4p class=card>${pan}${!r&&!g.q?'<button class=rsgn onclick=c4Resign()>🏳️ انسحاب</button>':''}</div>`);
 if(r&&!g.done){g.done=1;if(r.w=='D')kSfx('rev');else if(g.mode=='local'||r.w==g.me){kSfx('win');good();clap(14);cpRain();if(g.mode=='bot'&&!r.rs)award(g.lv);if(g.mode!='local')gWinPay('c4')}else kSfx('bad')}
-if(g.mode=='net'&&myT&&g.pt!==st.turn+st.b){kSfx('turn');vib(60)}g.pt=st.turn+st.b;
+if(g.mode=='net'&&myT&&g.pt!==st.turn+st.b){kSfx('turn');vib(60);if(g.pt)sayTurn(st.names[g.me])}g.pt=st.turn+st.b;
 if(g.mode=='bot'&&!r&&st.turn=='Y'){clearTimeout(g.bt);g.bt=setTimeout(()=>{if(C4!==g||st.turn!='Y'||!$('.c4b'))return;c4Put(c4Best(st.b,'Y',g.lv))},700)}}
 function c4Tap(c){const g=C4,st=g&&g.st;if(!st||g.q||c4Res(st)||c4Row(st.b,c)<0)return;if(!(g.mode=='local'||st.turn==g.me))return;if(g.math){const f=pick();g.q={c,a:f[0],b:f[1]};return c4Render()}c4Put(c)}
 function c4Ans(el,v){const g=C4,q=g.q;if(!q)return;const ok=v==q.a*q.b;rec(q.a,q.b,ok);document.querySelectorAll('#c4p .opt').forEach(o=>o.disabled=true);el.classList.add(ok?'ok':'no');
@@ -2006,7 +2006,7 @@ else pan=`<p class="kturn me">${who}${st.rm?'🎯 إدريس! اختر حصاة 
 const box=k=>`<span class="${p==k&&!r?'on':''}"><i class="iddot ${k=='X'?'idsx':'idso'}"></i> ${nm(k)}<b>${st.sc[k]}</b></span>`,mine=g.mode=='local'?'X':g.me,oth=IOP(mine),loc=g.mode=='local';
 shell('إدريس 🪨',`<div id=ix></div><div class="xosc idsc">${box('X')}<span>🤝<b>${st.sc.D}</b></span>${box('O')}</div>${idHand(st,mine,nm(mine),!loc)}${idHand(st,oth,nm(oth),0)}<div class="idb ${st.v=='b'?'idbig':''}">${idSvg(st,o)}</div><div id=xop class=card>${pan}${!r&&!g.q?'<button class=rsgn onclick=idResign()>🏳️ انسحاب</button>':''}</div>`);
 if(r&&!g.done){g.done=1;if(r.w=='D')kSfx('rev');else if(g.mode=='local'||r.w==g.me){kSfx('win');good();clap(14);cpRain();if(g.mode=='bot'&&!r.rs)award(g.lv);if(g.mode!='local')gWinPay('idris')}else kSfx('bad')}
-const sig=st.b+st.turn+st.rm;if(g.mode=='net'&&myT&&g.pt!==sig){kSfx('turn');vib(60)}g.pt=sig;
+const sig=st.b+st.turn+st.rm;if(g.mode=='net'&&myT&&g.pt!==sig){kSfx('turn');vib(60);if(g.pt&&!st.rm)sayTurn((g.names||{})[g.me])}g.pt=sig;
 if(g.mode=='bot'&&!r&&p=='O'){clearTimeout(g.bt);g.bt=setTimeout(()=>{if(IG!==g||g.st!==st||!$('.idb'))return;const m=idBest(st,g.lv);if(m)idDo(m)},st.rm?900:700)}}
 function idTap(i){const g=IG,st=g&&g.st;if(!st||st.win||g.q)return;if(g.mode!='local'&&st.turn!=g.me)return;const V=IDV[st.v],p=st.turn,c=st.b[i];
 if(st.rm){if(idRemovable(V,st.b,IOP(p)).includes(i))idDo({t:'r',i});else toast(c==IOP(p)?'هذه الحصاة في «إدريس» محميّة — اختر غيرها':'اختر حصاة من حصى خصمك');return}
@@ -2176,6 +2176,7 @@ if(TG&&TG.st&&TG.mode=='net'){const st=TG.st,u=st.order[st.turn];if(u)return{u,n
 const two=(g,nm)=>{if(!g||g.mode!='net'||!g.st)return null;const t=g.st.turn;return{u:t==g.me?UID:'',n:nm[t]}};
 return two(C4,C4&&C4.st?C4.st.names:{})||two(XO,XO&&XO.st?XO.st.names:{})||two(IG,IG?IG.names||{}:{})||{u:'',n:''}}catch(e){return{u:'',n:''}}}
 let BELLT=0;
+function sayTurn(n){n=String(n||S.cpme||S.nm||'').replace(/[^\p{L}\p{N}\s]/gu,'').trim();if(S.tts===false||!n)return say('دورك');setTimeout(()=>say('دورك يا '+n),250)}
 function bellRing(){if(!CHAT)return;if(Date.now()-BELLT<6000)return toast('⏳ انتظر قليلًا قبل التنبيه مرة أخرى');const w=turnWho();
 if(w.u&&w.u===UID)return toast('🎯 الدور عندك أنت!');BELLT=Date.now();CHAT.last=0;chatSend('b',w);speakPrime()}
 function bellSnd(){[0,.32,.9,1.22].forEach((t,i)=>tone(i%2?988:1319,.28,'triangle',.18,t))}
@@ -3724,7 +3725,7 @@ const me=UID,mine=s.turn==me&&s.lives[me]>0,alive=s.lives[me]>0;
 if(pv&&pv.state=='play'){if(s.words.length>pv.words.length)kSfx('card');
 const lost=s.order.some(u=>s.lives[u]<pv.lives[u]);if(lost)kSfx('bad');
 const nw=s.words.slice(pv.words.length);nw.forEach(x=>{if(x.vt&&!(S.wu||[]).includes(x.w)){S.wu=[...new Set([...(S.wu||[]),x.w])].slice(-300);save()}});
-if(s.state=='play'&&mine&&(pv.turn!=s.turn||pv.tid!=s.tid)&&s.phase!='vote'){kSfx('turn');vib(60)}}
+if(s.state=='play'&&mine&&(pv.turn!=s.turn||pv.tid!=s.tid)&&s.phase!='vote'){kSfx('turn');vib(60);sayTurn((s.names||{})[UID])}}
 const pl=s.order.map(u=>`<div class="wcp${s.turn==u&&s.state=='play'?' on':''}${s.lives[u]<=0?' out':''}${u==me?' me':''}"><b>${esc(kShort(s.names[u]))}</b><span>${wcHearts(s,u)}</span><small>⭐ ${s.score[u]||0}</small></div>`).join('');
 const ch=s.words.slice(-4).map((x,i,a)=>`<span class="wcw${i==a.length-1?' last':''}" title="${esc(kShort(s.names[x.u]))}">${esc(x.w)}</span>`).join('<i>›</i>');
 const nd=s.need.length?wcShow(s.need):'';
@@ -3814,7 +3815,7 @@ function notes(){clr();const seen=S.nseen||0,pm='Notification'in window?Notifica
 const L=NOTES.map(n=>`<div class="ntc${n.ts>seen?' new':''}"><b>${n.to=='all'?'📢':'💌'} ${esc(n.title||'إشعار')}</b>${n.body?`<p>${esc(n.body)}</p>`:''}<small>${ago(n.ts)}${n.to!='all'?' • لك أنت':''}</small></div>`).join('');
 S.nseen=Math.max(seen,...NOTES.map(n=>n.ts),0);save();
 shell('الإشعارات 🔔',`<div id=notes></div>${pm=='granted'||NAT?'':pm=='na'?'':`<div class="card" style="text-align:center"><p style="margin:0 0 6px">🔔 فعّل إشعارات الجهاز لتصلك الرسائل في شريط الإشعارات أيضًا</p>${pm=='denied'?'<p class=sm>الإشعارات ممنوعة في المتصفح — فعّلها من إعدادات الموقع (رمز القفل بجانب الرابط).</p>':'<button class=big onclick=ntAsk()>🔔 تفعيل الإشعارات</button>'}</div>`}
-${NAT?`<div class=card><h3 style="margin-top:0">📲 نغمة الدعوات والتطبيق مغلق</h3><div class=rtg>${NTONES.map(([k,n])=>`<button class="${(S.ntone||'classic')==k?'on':''}" onclick="natTone('${k}')">${n}</button>`).join('')}</div></div>`:''}<div class=card><h3 style="margin-top:0">🔔 جرس التنبيه</h3><p class=sm style="margin-top:0">عند ضغط 🔔 في الغرفة يُلفظ اسم صاحب الدور.</p><div class=seg><button class="${S.tts!==false?'on':''}" onclick="S.tts=true;save();speak('مرحبًا، دورك!');acc()">🗣️ لفظ الاسم</button><button class="${S.tts===false?'on':''}" onclick="S.tts=false;save();acc()">🔕 جرس فقط</button></div></div><div class=card><h3 style="margin-top:0">💡 الشاشة</h3><p class=sm style="margin-top:0">تبقى الشاشة مضاءة ولا تُقفل ما دام البرنامج مفتوحًا.</p><div class=seg><button class="${S.awake!==false?'on':''}" onclick="wakeSet(true)">💡 تبقى مضاءة</button><button class="${S.awake===false?'on':''}" onclick="wakeSet(false)">🌙 حسب إعداد الجهاز</button></div></div><div class=card><h3 style="margin-top:0">🎵 نغمة الدعوات</h3><p class=sm style="margin-top:0">تُسمع عند وصول دعوة والبرنامج مفتوح. المس نغمة لتسمعها وتختارها.</p><div class=rtg>${RTONES.map((t,i)=>`<button class="${(S.rtone|0)==i?'on':''}" onclick=rtTry(${i})>${t[0]}</button>`).join('')}</div>
+${NAT?`<div class=card><h3 style="margin-top:0">📲 نغمة الدعوات والتطبيق مغلق</h3><div class=rtg>${NTONES.map(([k,n])=>`<button class="${(S.ntone||'classic')==k?'on':''}" onclick="natTone('${k}')">${n}</button>`).join('')}</div></div>`:''}<div class=card><h3 style="margin-top:0">🗣️ لفظ الأسماء</h3><p class=sm style="margin-top:0">في الغرف يقول البرنامج «دورك يا فلان» عندما يأتي دورك، ويُلفظ اسم صاحب الدور عند ضغط 🔔.</p><div class=seg><button class="${S.tts!==false?'on':''}" onclick="S.tts=true;save();sayTurn();acc()">🗣️ لفظ الاسم</button><button class="${S.tts===false?'on':''}" onclick="S.tts=false;save();acc()">🔕 دون اسم</button></div></div><div class=card><h3 style="margin-top:0">💡 الشاشة</h3><p class=sm style="margin-top:0">تبقى الشاشة مضاءة ولا تُقفل ما دام البرنامج مفتوحًا.</p><div class=seg><button class="${S.awake!==false?'on':''}" onclick="wakeSet(true)">💡 تبقى مضاءة</button><button class="${S.awake===false?'on':''}" onclick="wakeSet(false)">🌙 حسب إعداد الجهاز</button></div></div><div class=card><h3 style="margin-top:0">🎵 نغمة الدعوات</h3><p class=sm style="margin-top:0">تُسمع عند وصول دعوة والبرنامج مفتوح. المس نغمة لتسمعها وتختارها.</p><div class=rtg>${RTONES.map((t,i)=>`<button class="${(S.rtone|0)==i?'on':''}" onclick=rtTry(${i})>${t[0]}</button>`).join('')}</div>
 <details><summary class=sm>📲 تغيير نغمة الإشعار والبرنامج مغلق (من إعدادات الجوال)</summary><p class=sm style="line-height:1.8">${/iPhone|iPad/.test(navigator.userAgent)?'الآيفون لا يسمح باختيار نغمة لإشعارات المواقع — تُستخدم نغمة الإشعارات الافتراضية.':'الإعدادات ← التطبيقات ← <b>Chrome</b> (أو المتصفح الذي تستخدمه) ← الإشعارات ← <b>المواقع</b> ← '+esc(location.host)+' ← <b>الصوت</b> واختر النغمة من نغمات جوالك. وإن ثبّتّ البرنامج على الشاشة الرئيسية: الإعدادات ← التطبيقات ← <b>نجوم الضرب</b> ← الإشعارات ← الصوت.'}</p></details></div>
 ${L||`<div class=card style="text-align:center"><div style="font-size:48px">📭</div><p>لا توجد إشعارات بعد</p></div>`}`)}
 function admWatch(){if(!FB)return;grWatch();gfWatch();invWatch();ntWatch();const C=FB.d.collection('config');
