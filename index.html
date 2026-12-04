@@ -644,12 +644,13 @@ body:has(.kpbar) #chatw,body:has(.kpbar) #invb,body:has(.kpbar) #syncb,body:has(
 .c4n{animation:c4dr .45s cubic-bezier(.4,0,.7,1.4)}@keyframes c4dr{0%{transform:translateY(calc(var(--r) * -112%))}80%{transform:translateY(0)}90%{transform:translateY(-8%)}100%{transform:none}}
 .c4w{animation:c4wn .8s ease-in-out infinite;box-shadow:0 0 0 3px #fff,0 0 14px 4px #fff}@keyframes c4wn{50%{transform:scale(.82)}}
 .gfp{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:4px 0 8px}.gfp button{border:0;border-radius:12px;background:#fff4d6;font:inherit;font-weight:800;padding:8px 10px;cursor:pointer}.gfbt{display:flex;gap:4px}
+.rsgn{display:block;margin:8px auto 0;border:0;border-radius:12px;background:#f1f3f8;color:#6b7590;font:inherit;font-size:14px;font-weight:800;padding:6px 16px;cursor:pointer}.rsgn:active{background:#ffe1e1;color:#d33}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
-const VER='2.38.0';
+const VER='2.38.1';
 const $=s=>document.querySelector(s),app=$('#app');
 let S={f:{},stars:{},sound:true};
 try{Object.assign(S,JSON.parse(localStorage.getItem('mt')||'{}'))}catch(e){}
@@ -1858,6 +1859,7 @@ function xoTx(fn){const ref=roomRef(XO.code);return FB.d.runTransaction(async tx
 // ===== 🔴🟡 الأربعة تربح (Connect 4): 7 أعمدة × 6 صفوف =====
 let C4=null;const C4W=7,C4H=6,C4E='.'.repeat(42);
 function c4Win(b){const at=(r,c)=>r>=0&&r<C4H&&c>=0&&c<C4W?b[r*C4W+c]:'';for(let r=0;r<C4H;r++)for(let c=0;c<C4W;c++){const p=b[r*C4W+c];if(p=='.')continue;for(const[dr,dc]of[[0,1],[1,0],[1,1],[1,-1]]){let k=1;while(k<4&&at(r+dr*k,c+dc*k)==p)k++;if(k==4)return{w:p,l:[0,1,2,3].map(i=>(r+dr*i)*C4W+c+dc*i)}}}return b.includes('.')?null:{w:'D',l:[]}}
+const c4Res=s=>s.rw?{w:s.rw,l:[],rs:1}:c4Win(s.b);
 const c4Row=(b,c)=>{for(let r=C4H-1;r>=0;r--)if(b[r*C4W+c]=='.')return r;return -1};
 function c4Best(b,me,lv){const op=me=='R'?'Y':'R',cols=[3,2,4,1,5,0,6].filter(c=>c4Row(b,c)>=0),put=(bb,c,p)=>{const i=c4Row(bb,c)*C4W+c;return bb.slice(0,i)+p+bb.slice(i+1)};
 for(const c of cols)if(c4Win(put(b,c,me))?.w==me)return c;for(const c of cols)if(c4Win(put(b,c,op))?.w==op)return c;
@@ -1874,31 +1876,34 @@ shell('الأربعة تربح 🔴',`<div id=c4x></div><div class="card kintro"
 <div class=seg>${b("S.c4m='bot'",'🤖 الكمبيوتر',m=='bot')+b("S.c4m='local'",'👥 جهاز واحد',m=='local')+b("S.c4m='net'",'📱 جهازان',m=='net')}</div><div class=seg>${b('S.c4q='+(mt?0:1),'🧮 أجب عن مسألة قبل كل حركة '+(mt?'✓':'✗'),mt)}</div>${body}</div>`)}
 function c4Start(){const m=S.c4m||'bot',n2=m=='bot'?'🤖 الكمبيوتر':(($('#c4n2')||{}).value||'').trim()||'اللاعب الثاني',n1=m=='bot'?NM():(($('#c4n1')||{}).value||'').trim()||'اللاعب الأول';
 C4={mode:m,me:'R',lv:S.c4l||2,math:!!S.c4q,st:{b:C4E,turn:'R',start:'R',last:-1,sc:{R:0,Y:0,D:0},names:{R:n1,Y:n2}}};c4Render()}
-function c4Render(){const g=C4,st=g&&g.st;if(!st)return;const r=c4Win(st.b),myT=!r&&(g.mode=='local'||st.turn==g.me),nm=k=>esc(kShort(st.names[k]||'…'));let pan;
-if(r){const wn=r.w=='D'?'':st.names[r.w];pan=`<h2>${r.w=='D'?'🤝 تعادل!':(g.mode!='local'&&r.w==g.me?'🎉 فزت!':'🏆 فاز '+esc(wn)+'!')}</h2><button class=big onclick=c4Next()>🔁 جولة جديدة</button><button class=big style="background:#8a63ff" onclick=c4Final()>🏁 إنهاء والنتيجة النهائية</button>`}
+function c4Render(){const g=C4,st=g&&g.st;if(!st)return;const r=c4Res(st),myT=!r&&(g.mode=='local'||st.turn==g.me),nm=k=>esc(kShort(st.names[k]||'…'));let pan;
+if(r){const wn=r.w=='D'?'':st.names[r.w];pan=`<h2>${r.w=='D'?'🤝 تعادل!':(g.mode!='local'&&r.w==g.me?'🎉 فزت!':'🏆 فاز '+esc(wn)+'!')}</h2>${r.rs?`<p class=sm style="margin:0">🏳️ انسحب ${nm(r.w=='R'?'Y':'R')}</p>`:''}<button class=big onclick=c4Next()>🔁 جولة جديدة</button><button class=big style="background:#8a63ff" onclick=c4Final()>🏁 إنهاء والنتيجة النهائية</button>`}
 else if(g.q)pan=`<p class=sm style="margin:0">🧮 أجب لتُسقط قرصك — الخطأ يُضيّع دورك</p>${qHTML(g.q.a,g.q.b)}<div class=opts>${opts(g.q.a,g.q.b).map(v=>`<button class=opt onclick=c4Ans(this,${v})>${v}</button>`).join('')}</div>`;
 else pan=`<p class="kturn${myT?' me':''}">${myT?(g.mode=='local'?`دور <i class="c4d ${st.turn} sm"></i> ${nm(st.turn)}`:'🎯 دورك! اضغط على عمود'):'⏳ دور '+nm(st.turn)}</p>`;
 const can=myT&&!g.q;let cells='';for(let i=0;i<42;i++){const p=st.b[i],rw=(i/C4W)|0;cells+=`<div class="c4c${can&&c4Row(st.b,i%C4W)>=0?' cl':''}" onclick="c4Tap(${i%C4W})">${p!='.'?`<i class="c4d ${p}${i==st.last?' c4n':''}${r&&r.l.includes(i)?' c4w':''}" style="--r:${rw+1}"></i>`:''}</div>`}
 shell('الأربعة تربح 🔴',`<div id=c4x></div><div class=xosc><span class="${st.turn=='R'&&!r?'on':''}"><i class="c4d R sm"></i> ${nm('R')}<b>${st.sc.R}</b></span><span>🤝<b>${st.sc.D}</b></span><span class="${st.turn=='Y'&&!r?'on':''}"><i class="c4d Y sm"></i> ${nm('Y')}<b>${st.sc.Y}</b></span></div>
-<div class="c4b${can?' my':''}">${cells}</div><div id=c4p class=card>${pan}</div>`);
-if(r&&!g.done){g.done=1;if(r.w=='D')kSfx('rev');else if(g.mode=='local'||r.w==g.me){kSfx('win');good();clap(14);cpRain();if(g.mode=='bot')award(g.lv);if(g.mode!='local')gWinPay('c4')}else kSfx('bad')}
+<div class="c4b${can?' my':''}">${cells}</div><div id=c4p class=card>${pan}${!r&&!g.q?'<button class=rsgn onclick=c4Resign()>🏳️ انسحاب</button>':''}</div>`);
+if(r&&!g.done){g.done=1;if(r.w=='D')kSfx('rev');else if(g.mode=='local'||r.w==g.me){kSfx('win');good();clap(14);cpRain();if(g.mode=='bot'&&!r.rs)award(g.lv);if(g.mode!='local')gWinPay('c4')}else kSfx('bad')}
 if(g.mode=='net'&&myT&&g.pt!==st.turn+st.b){kSfx('turn');vib(60)}g.pt=st.turn+st.b;
-if(g.mode=='bot'&&!r&&st.turn=='Y'){clearTimeout(g.bt);g.bt=setTimeout(()=>{if(C4!==g||st.turn!='Y')return;c4Put(c4Best(st.b,'Y',g.lv))},700)}}
-function c4Tap(c){const g=C4,st=g&&g.st;if(!st||g.q||c4Win(st.b)||c4Row(st.b,c)<0)return;if(!(g.mode=='local'||st.turn==g.me))return;if(g.math){const f=pick();g.q={c,a:f[0],b:f[1]};return c4Render()}c4Put(c)}
+if(g.mode=='bot'&&!r&&st.turn=='Y'){clearTimeout(g.bt);g.bt=setTimeout(()=>{if(C4!==g||st.turn!='Y'||!$('.c4b'))return;c4Put(c4Best(st.b,'Y',g.lv))},700)}}
+function c4Tap(c){const g=C4,st=g&&g.st;if(!st||g.q||c4Res(st)||c4Row(st.b,c)<0)return;if(!(g.mode=='local'||st.turn==g.me))return;if(g.math){const f=pick();g.q={c,a:f[0],b:f[1]};return c4Render()}c4Put(c)}
 function c4Ans(el,v){const g=C4,q=g.q;if(!q)return;const ok=v==q.a*q.b;rec(q.a,q.b,ok);document.querySelectorAll('#c4p .opt').forEach(o=>o.disabled=true);el.classList.add(ok?'ok':'no');
 later(()=>{g.q=null;if(ok)c4Put(q.c);else{toast(`❌ ${q.a} × ${q.b} = ${q.a*q.b} — ضاع دورك`);c4Pass()}},ok?250:900)}
-function c4Put(c){const g=C4;if(g.mode=='net')return c4Tx(r=>{const rw=c4Row(r.b,c);if(r.turn!=g.me||rw<0||c4Win(r.b))return false;const i=rw*C4W+c;r.b=r.b.slice(0,i)+g.me+r.b.slice(i+1);r.last=i;const w=c4Win(r.b);if(w)r.sc[w.w]++;else r.turn=g.me=='R'?'Y':'R';return true});
-const st=g.st,rw=c4Row(st.b,c);if(rw<0||c4Win(st.b))return;const i=rw*C4W+c;st.b=st.b.slice(0,i)+st.turn+st.b.slice(i+1);st.last=i;kSfx('card');const w=c4Win(st.b);if(w)st.sc[w.w]++;else st.turn=st.turn=='R'?'Y':'R';c4Render()}
+function c4Put(c){const g=C4;if(g.mode=='net')return c4Tx(r=>{const rw=c4Row(r.b,c);if(r.turn!=g.me||rw<0||c4Res(r))return false;const i=rw*C4W+c;r.b=r.b.slice(0,i)+g.me+r.b.slice(i+1);r.last=i;const w=c4Win(r.b);if(w)r.sc[w.w]++;else r.turn=g.me=='R'?'Y':'R';return true});
+const st=g.st,rw=c4Row(st.b,c);if(rw<0||c4Res(st))return;const i=rw*C4W+c;st.b=st.b.slice(0,i)+st.turn+st.b.slice(i+1);st.last=i;kSfx('card');const w=c4Win(st.b);if(w)st.sc[w.w]++;else st.turn=st.turn=='R'?'Y':'R';c4Render()}
 function c4Pass(){const g=C4;if(g.mode=='net')return c4Tx(r=>{if(r.turn!=g.me)return false;r.turn=g.me=='R'?'Y':'R';return true});g.st.turn=g.st.turn=='R'?'Y':'R';c4Render()}
+async function c4Resign(){const g=C4,st=g&&g.st;if(!st||c4Res(st))return;const who=g.mode=='local'?st.turn:g.me,op=who=='R'?'Y':'R';
+if(!await ask(g.mode=='local'?`ينسحب <b>${esc(st.names[who]||'')}</b> وتُحسب الجولة لخصمه؟`:'تنسحب من هذه الجولة وتُحسب الفوز لخصمك؟',{icon:'🏳️',title:'انسحاب',ok:'🏳️ انسحب',no:'أكمل اللعب'}))return;
+if(g.mode=='net')return c4Tx(r=>{if(c4Res(r))return false;r.rw=op;r.sc[op]++;return true});clearTimeout(g.bt);g.q=null;st.rw=op;st.sc[op]++;c4Render()}
 function c4Final(){const g=C4,st=g&&g.st;if(!st)return c4();if(g.uns)g.uns();C4=null;const sc=st.sc||{R:0,Y:0,D:0};finBoard('الأربعة تربح 🔴🟡','🔴🟡',['R','Y'].map(k=>({n:(k=='R'?'🔴 ':'🟡 ')+kShort(st.names[k]||''),w:sc[k]||0,me:g.mode!='local'&&g.me==k})),sc.D||0,(sc.R||0)+(sc.Y||0)+(sc.D||0),'c4()')}
-function c4Next(){const g=C4;g.done=0;if(g.mode=='net')return c4Tx(r=>{if(!c4Win(r.b))return false;r.start=r.start=='R'?'Y':'R';r.b=C4E;r.last=-1;r.turn=r.start;return true});const st=g.st;st.start=st.start=='R'?'Y':'R';st.b=C4E;st.last=-1;st.turn=st.start;c4Render()}
+function c4Next(){const g=C4;g.done=0;if(g.mode=='net')return c4Tx(r=>{if(!c4Res(r))return false;r.rw=null;r.start=r.start=='R'?'Y':'R';r.b=C4E;r.last=-1;r.turn=r.start;return true});const st=g.st;st.rw=null;st.start=st.start=='R'?'Y':'R';st.b=C4E;st.last=-1;st.turn=st.start;c4Render()}
 async function c4Create(){if(!netOK())return;const n=($('#c4n').value||'').trim();if(!n)return toast('✏️ اكتب اسمك أولًا');S.cpme=n;save();try{const code=await tFreeCode();await roomRef(code).set({kind:'c4',host:UID,state:'wait',ts:Date.now(),names:{[UID]:n},R:UID,Y:null,b:C4E,last:-1,turn:'R',start:'R',sc:{R:0,Y:0,D:0},math:!!S.c4q});c4Room(code)}catch(e){netErr(e)}}
 async function c4Join(){if(!netOK())return;const code=($('#c4code').value||'').replace(/\D/g,''),n=($('#c4n').value||'').trim();if(!n)return toast('✏️ اكتب اسمك أولًا');if(code.length<2)return toast('اكتب رقم الغرفة');S.cpme=n;save();
 try{const d=await roomRef(code).get();if(!d.exists||d.data().kind!='c4')return toast('لا توجد غرفة «الأربعة تربح» بهذا الرقم');const r=d.data();if(r.R==UID||r.Y==UID)return c4Room(code);if(r.Y)return toast('الغرفة ممتلئة');
 await roomRef(code).update({['names.'+UID]:n,Y:UID,state:'play',ts:Date.now()});c4Room(code)}catch(e){netErr(e)}}
 function c4Room(code){invOn('f',code,'#c4x');chatOn('f'+code,'#c4x');if(C4&&C4.uns)C4.uns();const g=C4={mode:'net',code,math:false,st:null};shell('الأربعة تربح 🔴',`<div id=c4x></div><div class="card cpt"><p class=sm>رقم الغرفة — أخبر به صديقك:</p><div class=cpcode dir=ltr>${code}</div><p>⏳ بانتظار اللاعب الثاني…</p></div>`);
 g.uns=roomRef(code).onSnapshot(d=>{if(C4!==g)return;if(!$('#c4x')){g.uns&&g.uns();C4=null;return}if(!d.exists)return;const r=d.data();if(r.state=='wait')return;g.me=r.R==UID?'R':'Y';g.math=!!r.math;
-if(g.st&&g.st.b!=r.b&&r.b!=C4E)kSfx('card');if(r.b==C4E)g.done=0;g.st={b:r.b,last:r.last,turn:r.turn,start:r.start,sc:r.sc,names:{R:r.names[r.R],Y:r.names[r.Y]}};if(!g.q)c4Render()},netErr)}
+if(g.st&&g.st.b!=r.b&&r.b!=C4E)kSfx('card');if(r.b==C4E&&!r.rw)g.done=0;g.st={b:r.b,rw:r.rw||null,last:r.last,turn:r.turn,start:r.start,sc:r.sc,names:{R:r.names[r.R],Y:r.names[r.Y]}};if(!g.q)c4Render()},netErr)}
 function c4Tx(fn){const ref=roomRef(C4.code);return FB.d.runTransaction(async tx=>{const d=await tx.get(ref),s=d.data();if(!fn(s))throw 'no';s.ts=Date.now();tx.set(ref,s)}).catch(e=>{if(e!=='no')netErr(e)})}
 // ===== 🎁 الهدايا: إهداء الذهب للاعبين، وطلب الذهب منهم =====
 const giftOK=()=>!!FB&&!!UID&&CFG.gifts!==false&&!(ACL&&ACL.gift===false)&&!isBlocked();let GFU=null,GQU=null;
@@ -1993,15 +1998,15 @@ function idHand(st,p,nm,me){const V=IDV[st.v],h=st.hand[p],on=idCnt(st.b,p),lost
 function idRender(){const g=IG,st=g&&g.st;if(!st)return;const r=st.win,myT=!r&&(g.mode=='local'||st.turn==g.me),nm=k=>esc(kShort(g.names[k]||'…')),p=st.turn,V=IDV[st.v];let pan,o={};
 if(myT){if(st.rm)o.rmv=idRemovable(V,st.b,IOP(p));else if(st.hand[p]==0&&g.sel>=0)o.tg=V.adj[g.sel].filter(i=>st.b[i]=='.'),o.sel=g.sel;if(g.q){o.tg=[g.q.i];if(g.q.f!=null)o.sel=g.q.f}}
 const who=g.mode=='local'?`${p=='X'?'🔴':'🔵'} ${nm(p)}: `:'';
-if(r){pan=`<h2>${r.w=='D'?'🤝 تعادل!':(g.mode!='local'&&r.w==g.me?'🎉 فزت!':'🏆 فاز '+nm(r.w)+'!')}</h2>${r.stuck?`<p class=sm style="margin:0">حُوصر ${nm(IOP(r.w))} ولم يستطع الحركة</p>`:''}<button class=big onclick=idNext()>🔁 جولة جديدة</button><button class=big style="background:#8a63ff" onclick=idFinal()>🏁 إنهاء والنتيجة النهائية</button>`}
+if(r){pan=`<h2>${r.w=='D'?'🤝 تعادل!':(g.mode!='local'&&r.w==g.me?'🎉 فزت!':'🏆 فاز '+nm(r.w)+'!')}</h2>${r.stuck?`<p class=sm style="margin:0">حُوصر ${nm(IOP(r.w))} ولم يستطع الحركة</p>`:''}${r.rs?`<p class=sm style="margin:0">🏳️ انسحب ${nm(IOP(r.w))}</p>`:''}<button class=big onclick=idNext()>🔁 جولة جديدة</button><button class=big style="background:#8a63ff" onclick=idFinal()>🏁 إنهاء والنتيجة النهائية</button>`}
 else if(g.q)pan=`<p class=sm style="margin:0">🧮 أجب لتتحرك — الخطأ يُضيّع دورك</p>${qHTML(g.q.a,g.q.b)}<div class=opts>${opts(g.q.a,g.q.b).map(v=>`<button class=opt onclick=idAns(this,${v})>${v}</button>`).join('')}</div>`;
 else if(!myT)pan=`<p class=kturn>⏳ دور ${nm(p)}${st.rm?' — يختار حصاة ليأخذها':''}</p>`;
 else pan=`<p class="kturn me">${who}${st.rm?'🎯 إدريس! اختر حصاة من حصى خصمك لتأخذها':st.hand[p]>0?`🎯 ضع حصاة على نقطة فارغة (معك ${st.hand[p]})`:g.sel>=0?'👆 اختر النقطة المجاورة المضيئة':'👆 اختر حصاة لتحرّكها'}</p>`;
 const box=k=>`<span class="${p==k&&!r?'on':''}"><i class="iddot ${k=='X'?'idsx':'idso'}"></i> ${nm(k)}<b>${st.sc[k]}</b></span>`,mine=g.mode=='local'?'X':g.me,oth=IOP(mine),loc=g.mode=='local';
-shell('إدريس 🪨',`<div id=ix></div><div class="xosc idsc">${box('X')}<span>🤝<b>${st.sc.D}</b></span>${box('O')}</div>${idHand(st,mine,nm(mine),!loc)}${idHand(st,oth,nm(oth),0)}<div class="idb ${st.v=='b'?'idbig':''}">${idSvg(st,o)}</div><div id=xop class=card>${pan}</div>`);
-if(r&&!g.done){g.done=1;if(r.w=='D')kSfx('rev');else if(g.mode=='local'||r.w==g.me){kSfx('win');good();clap(14);cpRain();if(g.mode=='bot')award(g.lv);if(g.mode!='local')gWinPay('idris')}else kSfx('bad')}
+shell('إدريس 🪨',`<div id=ix></div><div class="xosc idsc">${box('X')}<span>🤝<b>${st.sc.D}</b></span>${box('O')}</div>${idHand(st,mine,nm(mine),!loc)}${idHand(st,oth,nm(oth),0)}<div class="idb ${st.v=='b'?'idbig':''}">${idSvg(st,o)}</div><div id=xop class=card>${pan}${!r&&!g.q?'<button class=rsgn onclick=idResign()>🏳️ انسحاب</button>':''}</div>`);
+if(r&&!g.done){g.done=1;if(r.w=='D')kSfx('rev');else if(g.mode=='local'||r.w==g.me){kSfx('win');good();clap(14);cpRain();if(g.mode=='bot'&&!r.rs)award(g.lv);if(g.mode!='local')gWinPay('idris')}else kSfx('bad')}
 const sig=st.b+st.turn+st.rm;if(g.mode=='net'&&myT&&g.pt!==sig){kSfx('turn');vib(60)}g.pt=sig;
-if(g.mode=='bot'&&!r&&p=='O'){clearTimeout(g.bt);g.bt=setTimeout(()=>{if(IG!==g||g.st!==st)return;const m=idBest(st,g.lv);if(m)idDo(m)},st.rm?900:700)}}
+if(g.mode=='bot'&&!r&&p=='O'){clearTimeout(g.bt);g.bt=setTimeout(()=>{if(IG!==g||g.st!==st||!$('.idb'))return;const m=idBest(st,g.lv);if(m)idDo(m)},st.rm?900:700)}}
 function idTap(i){const g=IG,st=g&&g.st;if(!st||st.win||g.q)return;if(g.mode!='local'&&st.turn!=g.me)return;const V=IDV[st.v],p=st.turn,c=st.b[i];
 if(st.rm){if(idRemovable(V,st.b,IOP(p)).includes(i))idDo({t:'r',i});else toast(c==IOP(p)?'هذه الحصاة في «إدريس» محميّة — اختر غيرها':'اختر حصاة من حصى خصمك');return}
 if(st.hand[p]>0){if(c!='.')return;return idAsk({t:'p',i})}
@@ -2014,6 +2019,10 @@ function idDo(mv){const g=IG;g.sel=-1;if(mv.f===undefined)delete mv.f;
 if(g.mode=='net')return idTx(r=>{const s=r.g;if(s.turn!=g.me||s.win)return false;if(mv.t!='pass'&&!idMoves(s).some(m=>m.t==mv.t&&m.i==mv.i&&m.f==mv.f))return false;r.g=idApply(s,mv);return true});
 const st=g.st;if(mv.t!='pass'&&!idMoves(st).some(m=>m.t==mv.t&&m.i==mv.i&&m.f==mv.f))return;g.st=idApply(st,mv);idSfx(st,g.st);idRender()}
 function idSfx(a,b){if(!a||!b||a.b==b.b)return;if(b.rm&&!a.rm){kSfx('one');vib([60,40,60]);kPop('🪨 <b>إدريس!</b>','turn',1300)}else if(a.rm&&!b.rm)kSfx('draw');else kSfx('card')}
+async function idResign(){const g=IG,st=g&&g.st;if(!st||st.win)return;const who=g.mode=='local'?st.turn:g.me||'X',nm=esc(g.names[who]||'');
+if(!await ask(g.mode=='local'?`ينسحب <b>${nm}</b> وتُحسب الجولة لخصمه؟`:'تنسحب من هذه الجولة وتُحسب الفوز لخصمك؟',{icon:'🏳️',title:'انسحاب',ok:'🏳️ انسحب',no:'أكمل اللعب'}))return;
+if(g.mode=='net')return idTx(r=>{if(r.g.win)return false;r.g.win={w:IOP(g.me),l:[],rs:1};r.g.sc[IOP(g.me)]++;return true});
+clearTimeout(g.bt);g.q=null;g.sel=-1;g.st={...st,sc:{...st.sc},win:{w:IOP(who),l:[],rs:1}};g.st.sc[IOP(who)]++;idRender()}
 function idFinal(){const g=IG,st=g&&g.st;if(!st)return idris();if(g.uns)g.uns();IG=null;const sc=st.sc||{X:0,O:0,D:0};finBoard('إدريس 🪨','🪨',['X','O'].map(k=>({n:(k=='X'?'🔴 ':'🔵 ')+kShort(g.names[k]||''),w:sc[k]||0,me:g.mode!='local'&&g.me==k})),sc.D||0,(sc.X||0)+(sc.O||0)+(sc.D||0),'idris()')}
 function idNext(){const g=IG;g.done=0;g.sel=-1;if(g.mode=='net')return idTx(r=>{if(!r.g.win)return false;r.g=idNew(r.g.v,IOP(r.g.start),r.g.sc);return true});const st=g.st;g.st=idNew(st.v,IOP(st.start),st.sc);idRender()}
 async function idCreate(){if(!netOK())return;const n=($('#inn').value||'').trim();if(!n)return toast('✏️ اكتب اسمك أولًا');S.cpme=n;save();try{const code=await tFreeCode();await roomRef(code).set({kind:'idris',host:UID,state:'wait',ts:Date.now(),names:{[UID]:n},X:UID,O:null,math:S.iq!==0,g:idNew(S.iv||'s','X')});idRoom(code)}catch(e){netErr(e)}}
