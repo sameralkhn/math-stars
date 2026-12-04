@@ -650,7 +650,7 @@ body:has(.kpbar) #chatw,body:has(.kpbar) #invb,body:has(.kpbar) #syncb,body:has(
 <body>
 <div id="app"></div>
 <script>
-const VER='2.39.0';
+const VER='2.40.0';
 const $=s=>document.querySelector(s),app=$('#app');
 let S={f:{},stars:{},sound:true};
 try{Object.assign(S,JSON.parse(localStorage.getItem('mt')||'{}'))}catch(e){}
@@ -1435,7 +1435,7 @@ function sqA(el,v){const g=GX,ok=v==g.a*g.b;optOff(g.a*g.b);rec(g.a,g.b,ok);g.r+
 // الدخول برسوم يحددها المدير، والفائز يأخذ مكافأة = الرسوم + 25% (لا تُسترد الرسوم، ولا يأخذ من ذهب الآخرين). ضد الكمبيوتر، أو مع العائلة من عدة أجوال (rooms/{code} بنوع cards)
 let FEE=1500,BONUS=1875;const KC={r:'#e8453c',y:'#ffc531',g:'#18a959',b:'#2e8bff',p:'#8e3fd1'},KN={r:'أحمر',y:'أصفر',g:'أخضر',b:'أزرق',p:'بنفسجي'};
 let KG=null;
-function kDeck(){const d=[];for(const c of 'rygbp'){d.push(c+'0');for(let k=0;k<2;k++){for(let n=1;n<=9;n++)d.push(c+n);d.push(c+'S',c+'R',c+'D')}}for(let k=0;k<4;k++)d.push('W','W4','WX');return sh(d)}
+function kDeck(){const d=[];for(const c of 'rygbp'){d.push(c+'0');for(let k=0;k<2;k++){for(let n=1;n<=9;n++)d.push(c+n);d.push(c+'S',c+'R',c+'D')}}for(let k=0;k<4;k++)d.push('W','W4','WX','WR','WS');return sh(d)}
 const kWild=c=>c[0]=='W',kVal=c=>c.slice(1);
 const kCan=(c,st)=>kWild(c)||c[0]==st.color||kVal(c)==kVal(st.disc[st.disc.length-1]);
 function kNew(ids,names){const st={order:ids,names,hands:{},deck:kDeck(),disc:[],dir:1,turn:0,one:{},drew:null,winner:null,msg:'',ts:Date.now()};
@@ -1467,13 +1467,13 @@ let body=m=='bot'?`<h3>عدد اللاعبين الآليين</h3><div class=seg
 :!FB?`<p>☁️ تحتاج اللعبة الجماعية فتح اللعبة من رابطها على الإنترنت.</p>`:!UID?`<p>👤 سجّل الدخول أولًا، وكذلك كل من سيشارك.</p><button class=big onclick=acc()>👤 تسجيل الدخول</button>`
 :`<label class=cplb for=kn>✏️ اسمك في اللعبة</label><input id=kn class=nm maxlength=20 value="${esc(S.cpme||'')}" placeholder="اكتب اسمك"><button class=big ${can?'':'disabled'} onclick=kCreate()>🏠 أنشئ طاولة (🪙 ${FEE})</button><h3>أو انضم إلى طاولة</h3><input id=kcode class=nm inputmode=numeric maxlength=3 placeholder="رقم الطاولة (مثل 50)" dir=ltr value="${S.klast&&Date.now()-S.klast.ts<3*3600e3?S.klast.code:''}"><button class=big style="background:#18a999" onclick=kJoin()>🔑 انضمام / عودة إلى الطاولة</button>`;
 shell('آخر ورقة 🃏',`<div id=kx></div><div class="card kintro"><div class=kfan>${['r7','yR','gD','bS','W4','WX'].map((c,i)=>kCard(c,'',`style="transform:rotate(${(i-2.5)*11}deg) translateY(${Math.abs(i-2.5)*6}px)"`)).join('')}</div>
-<p class=sm>طابِق اللون أو الرقم، واستعمل أوراق ⊘ التخطّي و⇄ العكس و+2 و🌈. والورقة الجديدة <b>«عكس +4»</b> تعكس الاتجاه، ويسحب اللاعب الذي يصبح بعدك 4 أوراق، وتختار اللون. من تبقى معه ورقة واحدة يضغط <b>«ورقة!»</b> وإلا سحب ورقتين. أول من يُنهي أوراقه يفوز بالمكافأة!</p>
+<p class=sm>طابِق اللون أو الرقم، واستعمل أوراق ⊘ التخطّي و⇄ العكس و+2 و🌈. وورقتا <b>⇄ و⊘ الملوّنتان</b> تعكس أو تمنع وتختار اللون، والورقة <b>«عكس +4»</b> تعكس الاتجاه، ويسحب اللاعب الذي يصبح بعدك 4 أوراق، وتختار اللون. من تبقى معه ورقة واحدة يضغط <b>«ورقة!»</b> وإلا سحب ورقتين. أول من يُنهي أوراقه يفوز بالمكافأة!</p>
 <div class=kfee>🎟️ رسوم المشاركة: <b>🪙 ${FEE}</b> • رصيدك: <b class="${can?'':'kno'}">🪙 ${g.toLocaleString('en')}</b></div>${can?'':`<p class=kno>تحتاج 🪙 ${(FEE-g).toLocaleString('en')} إضافية — اجمعها من الألعاب والمسابقات 💪</p>`}${kFeeNote()}
 <div class=seg>${b('bot','🤖 ضد الكمبيوتر')+b('net','📱 مع العائلة')}</div>${back}${body}</div>`)}
 async function kRejoin(code){try{const d=await roomRef(code).get(),r=d.exists?d.data():null;if(!r||r.kind!='cards'||!(r.names||{})[UID]){S.klast=null;save();toast('انتهت هذه الطاولة');return cardsHome()}kRoom(code)}catch(e){netErr(e)}}
 const KSYM={S:'⊘',R:'⇄',D:'+2','4':'+4'};
 function kCard(c,cls='',attr=''){const tg=/data-c/.test(attr)&&KG&&KG.nxn&&/[DS4]$/.test(c)?`<b class=kto>➜ ${KG.nxn}</b>`:/data-c/.test(attr)&&KG&&KG.pvn&&c=='WX'?`<b class=kto>➜ ${KG.pvn}</b>`:'';return kCard0(c,cls,attr).replace(/<\/div>$/,tg+'</div>')}
-function kCard0(c,cls='',attr=''){const w=kWild(c),v=kVal(c),sym=w?(c=='W4'?'+4':c=='WX'?'<span class=kxs><b>⇄</b><b>+4</b></span>':'🌈'):(KSYM[v]||v);return `<div class="kc ${w?'kw':''}${c=='WX'?' kwx':''} ${cls}" style="--k:${w?'#222':KC[c[0]]}" ${attr}><span class=kcs>${sym}</span><i>${c=='WX'?'⇄':sym}</i></div>`}
+function kCard0(c,cls='',attr=''){const w=kWild(c),v=kVal(c),sym=w?(c=='W4'?'+4':c=='WX'?'<span class=kxs><b>⇄</b><b>+4</b></span>':c=='WR'?'⇄':c=='WS'?'⊘':'🌈'):(KSYM[v]||v);return `<div class="kc ${w?'kw':''}${c=='WX'?' kwx':''} ${cls}" style="--k:${w?'#222':KC[c[0]]}" ${attr}><span class=kcs>${sym}</span><i>${c=='WX'?'⇄':sym}</i></div>`}
 function kPay(key,lbl){S.kpaid=S.kpaid||{};if(key in S.kpaid)return true;if(GD()<FEE)return false;if(FEE>0){S.gd=GD()-FEE;gLog(-FEE,lbl||'🃏 آخر ورقة — رسوم');toast(`🎟️ دفعت 🪙 ${FEE} للمشاركة`)}S.kpaid[key]=FEE;const k=Object.keys(S.kpaid);if(k.length>30)delete S.kpaid[k[0]];save();return true}
 function kReward(key,game){const pd=(S.kpaid||{})[key],paid=typeof pd=='number'&&pd!==1?pd:FEE,rw=gRw(paid);if(rw>0)kPrize(key+'_w',rw,game+' — مكافأة الفوز')}
 const kRwTxt=()=>`🎁 مكافأة الفوز 🪙 ${BONUS.toLocaleString('en')} (الرسوم + 25%)`,kFeeNote=()=>FEE?`<p class=sm style="margin:4px 0 0">🏆 الفائز يكسب مكافأة 🪙 ${BONUS.toLocaleString('en')} — الرسوم + 25%</p>`:'';
@@ -1491,7 +1491,7 @@ const kBest=h=>{const n={r:0,y:0,g:0,b:0,p:0};h.forEach(c=>{if(!kWild(c))n[c[0]]
 function kPlay(c){const g=KG,st=g.st;if(st.order[st.turn]!==g.me||st.winner)return;if(!kCan(c,st)||(st.drew&&c!==st.drew))return oops();
 if(kWild(c))return kPick(c);kDo({t:'play',c})}
 function kPick(c){const b=$('.kbtns');if(!b)return;document.querySelectorAll('.khand .kc').forEach(e=>{const on=e.getAttribute('onclick')==`kPlay('${c}')`;e.classList.toggle('kpk',on);if(on)e.parentNode.scrollLeft=e.offsetLeft-e.parentNode.clientWidth/2+e.clientWidth/2});
-b.innerHTML=`<div class=kpbar><b>🌈 اختر اللون:</b>${c=='W4'&&KG.nxn?`<p class=kpto>🎁 +4 أوراق ستذهب إلى <b>${KG.nxn}</b></p>`:''}${c=='WX'&&KG.pvn?`<p class=kpto>⇄ ينعكس الاتجاه و🎁 +4 أوراق تذهب إلى <b>${KG.pvn}</b></p>`:''}<div class=kpc2>${'rygbp'.split('').map(k=>`<button style="background:${KC[k]}" aria-label="${KN[k]}" onclick="kPickDone('${c}','${k}')">${KN[k]}</button>`).join('')}</div><button class=kpx onclick=kPickClose() aria-label="إغلاق">✖</button></div>`;b.scrollIntoView({behavior:'smooth',block:'end'});
+b.innerHTML=`<div class=kpbar><b>🌈 اختر اللون:</b>${c=='W4'&&KG.nxn?`<p class=kpto>🎁 +4 أوراق ستذهب إلى <b>${KG.nxn}</b></p>`:''}${c=='WS'&&KG.nxn?`<p class=kpto>⊘ يُمنع <b>${KG.nxn}</b> من دوره</p>`:''}${c=='WR'?`<p class=kpto>⇄ ينعكس الاتجاه</p>`:''}${c=='WX'&&KG.pvn?`<p class=kpto>⇄ ينعكس الاتجاه و🎁 +4 أوراق تذهب إلى <b>${KG.pvn}</b></p>`:''}<div class=kpc2>${'rygbp'.split('').map(k=>`<button style="background:${KC[k]}" aria-label="${KN[k]}" onclick="kPickDone('${c}','${k}')">${KN[k]}</button>`).join('')}</div><button class=kpx onclick=kPickClose() aria-label="إغلاق">✖</button></div>`;b.scrollIntoView({behavior:'smooth',block:'end'});
 KG.pick=1;backGuard(()=>{KG.pick=0;kRender()})}
 function kPickClose(){KG.pick=0;KGB();kRender()}
 function kPickDone(c,k){KG.pick=0;KGB();kDo({t:'play',c,col:k})}
