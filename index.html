@@ -650,7 +650,7 @@ body:has(.kpbar) #chatw,body:has(.kpbar) #invb,body:has(.kpbar) #syncb,body:has(
 <body>
 <div id="app"></div>
 <script>
-const VER='2.38.1';
+const VER='2.38.2';
 const $=s=>document.querySelector(s),app=$('#app');
 let S={f:{},stars:{},sound:true};
 try{Object.assign(S,JSON.parse(localStorage.getItem('mt')||'{}'))}catch(e){}
@@ -2159,6 +2159,14 @@ const unl=()=>{if(AC&&AC.state=='suspended')AC.resume();rt(988,.2,0)};document.a
 const end=()=>{clearTimeout(w._t);w.remove();document.removeEventListener('pointerdown',unl);INVP=INVP.filter(x=>x.id!=v.id);v.ref.delete().catch(()=>{})};w.querySelector('.askn').onclick=end;w.querySelector('.asky').onclick=()=>{end();invJoin(v.k,v.code)}}
 async function invJoin(k,code){const K=INVK[k];S[K[1]]='net';save();if(typeof gEnter=='function')await gEnter(K[0]);else window[K[0]]();setTimeout(()=>{const c=$('#'+K[2]),n=$('#'+K[3]);if(!c)return toast('افتح اللعبة وادخل رقم الغرفة '+code);c.value=code;if(n&&!n.value.trim())n.value=(S.cpme||S.nm||'').trim();window[K[4]]()},350)}
 
+
+// 💡 إبقاء الشاشة مضاءة ما دام البرنامج مفتوحًا (افتراضيًا)
+let WAKE=null;
+async function wakeOn(){if(S.awake===false||document.hidden)return;try{if('wakeLock' in navigator){if(WAKE&&!WAKE.released)return;WAKE=await navigator.wakeLock.request('screen');WAKE.addEventListener('release',()=>{WAKE=null});return}}catch(e){}}
+function wakeOff(){try{WAKE&&WAKE.release()}catch(e){}WAKE=null;}
+function wakeSet(v){S.awake=v;save();if(v){wakeOn();toast('💡 ستبقى الشاشة مضاءة')}else{wakeOff();toast('🌙 تُقفل الشاشة حسب إعداد الجهاز')}acc()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)wakeOn()});['pointerdown','keydown'].forEach(e=>addEventListener(e,()=>{if(S.awake!==false&&!WAKE)wakeOn()},{passive:true}));
+setTimeout(wakeOn,800);
 // 🔄 مزامنة الغرفة: زر يدوي + تلقائيًا عند العودة للبرنامج
 const SYNCF={t:'tRoom',x:'xoRoom',f:'c4Room',i:'idRoom',w:'wcRoom',h:'chRoom'};let SYNCT=0;
 async function roomSync(auto){if(!INV||!FB||Date.now()-SYNCT<2500)return;SYNCT=Date.now();const k=INV.k,code=INV.code,b=$('#syncb');if(b)b.classList.add('spin');
@@ -3784,7 +3792,7 @@ function notes(){clr();const seen=S.nseen||0,pm='Notification'in window?Notifica
 const L=NOTES.map(n=>`<div class="ntc${n.ts>seen?' new':''}"><b>${n.to=='all'?'📢':'💌'} ${esc(n.title||'إشعار')}</b>${n.body?`<p>${esc(n.body)}</p>`:''}<small>${ago(n.ts)}${n.to!='all'?' • لك أنت':''}</small></div>`).join('');
 S.nseen=Math.max(seen,...NOTES.map(n=>n.ts),0);save();
 shell('الإشعارات 🔔',`<div id=notes></div>${pm=='granted'||NAT?'':pm=='na'?'':`<div class="card" style="text-align:center"><p style="margin:0 0 6px">🔔 فعّل إشعارات الجهاز لتصلك الرسائل في شريط الإشعارات أيضًا</p>${pm=='denied'?'<p class=sm>الإشعارات ممنوعة في المتصفح — فعّلها من إعدادات الموقع (رمز القفل بجانب الرابط).</p>':'<button class=big onclick=ntAsk()>🔔 تفعيل الإشعارات</button>'}</div>`}
-${NAT?`<div class=card><h3 style="margin-top:0">📲 نغمة الدعوات والتطبيق مغلق</h3><div class=rtg>${NTONES.map(([k,n])=>`<button class="${(S.ntone||'classic')==k?'on':''}" onclick="natTone('${k}')">${n}</button>`).join('')}</div></div>`:''}<div class=card><h3 style="margin-top:0">🎵 نغمة الدعوات</h3><p class=sm style="margin-top:0">تُسمع عند وصول دعوة والبرنامج مفتوح. المس نغمة لتسمعها وتختارها.</p><div class=rtg>${RTONES.map((t,i)=>`<button class="${(S.rtone|0)==i?'on':''}" onclick=rtTry(${i})>${t[0]}</button>`).join('')}</div>
+${NAT?`<div class=card><h3 style="margin-top:0">📲 نغمة الدعوات والتطبيق مغلق</h3><div class=rtg>${NTONES.map(([k,n])=>`<button class="${(S.ntone||'classic')==k?'on':''}" onclick="natTone('${k}')">${n}</button>`).join('')}</div></div>`:''}<div class=card><h3 style="margin-top:0">💡 الشاشة</h3><p class=sm style="margin-top:0">تبقى الشاشة مضاءة ولا تُقفل ما دام البرنامج مفتوحًا.</p><div class=seg><button class="${S.awake!==false?'on':''}" onclick="wakeSet(true)">💡 تبقى مضاءة</button><button class="${S.awake===false?'on':''}" onclick="wakeSet(false)">🌙 حسب إعداد الجهاز</button></div></div><div class=card><h3 style="margin-top:0">🎵 نغمة الدعوات</h3><p class=sm style="margin-top:0">تُسمع عند وصول دعوة والبرنامج مفتوح. المس نغمة لتسمعها وتختارها.</p><div class=rtg>${RTONES.map((t,i)=>`<button class="${(S.rtone|0)==i?'on':''}" onclick=rtTry(${i})>${t[0]}</button>`).join('')}</div>
 <details><summary class=sm>📲 تغيير نغمة الإشعار والبرنامج مغلق (من إعدادات الجوال)</summary><p class=sm style="line-height:1.8">${/iPhone|iPad/.test(navigator.userAgent)?'الآيفون لا يسمح باختيار نغمة لإشعارات المواقع — تُستخدم نغمة الإشعارات الافتراضية.':'الإعدادات ← التطبيقات ← <b>Chrome</b> (أو المتصفح الذي تستخدمه) ← الإشعارات ← <b>المواقع</b> ← '+esc(location.host)+' ← <b>الصوت</b> واختر النغمة من نغمات جوالك. وإن ثبّتّ البرنامج على الشاشة الرئيسية: الإعدادات ← التطبيقات ← <b>نجوم الضرب</b> ← الإشعارات ← الصوت.'}</p></details></div>
 ${L||`<div class=card style="text-align:center"><div style="font-size:48px">📭</div><p>لا توجد إشعارات بعد</p></div>`}`)}
 function admWatch(){if(!FB)return;grWatch();gfWatch();invWatch();ntWatch();const C=FB.d.collection('config');
