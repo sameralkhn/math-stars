@@ -652,7 +652,7 @@ body:has(.kpbar) #chatw,body:has(.kpbar) #invb,body:has(.kpbar) #syncb,body:has(
 <body>
 <div id="app"></div>
 <script>
-const VER='2.44.0';
+const VER='2.44.1';
 const $=s=>document.querySelector(s),app=$('#app');
 let S={f:{},stars:{},sound:true};
 try{Object.assign(S,JSON.parse(localStorage.getItem('mt')||'{}'))}catch(e){}
@@ -1437,7 +1437,7 @@ function sqA(el,v){const g=GX,ok=v==g.a*g.b;optOff(g.a*g.b);rec(g.a,g.b,ok);g.r+
 // الدخول برسوم يحددها المدير، والفائز يأخذ مكافأة = الرسوم + 25% (لا تُسترد الرسوم، ولا يأخذ من ذهب الآخرين). ضد الكمبيوتر، أو مع العائلة من عدة أجوال (rooms/{code} بنوع cards)
 let FEE=1500,BONUS=1875;const KC={r:'#e8453c',y:'#ffc531',g:'#18a959',b:'#2e8bff',p:'#8e3fd1'},KN={r:'أحمر',y:'أصفر',g:'أخضر',b:'أزرق',p:'بنفسجي'};
 let KG=null;
-function kDeck(c5){const d=[];for(const c of c5?'rygbp':'rygb'){d.push(c+'0');for(let k=0;k<2;k++){for(let n=1;n<=9;n++)d.push(c+n);d.push(c+'S',c+'R',c+'D')}}for(let k=0;k<4;k++)d.push('W','W4','WX','WR','WS');return sh(d)}
+function kDeck(c5){const d=[];for(const c of c5?'rygbp':'rygb'){d.push(c+'0');for(let k=0;k<2;k++){for(let n=1;n<=9;n++)d.push(c+n);d.push(c+'S',c+'R',c+'D',c+'D')}}for(let k=0;k<4;k++)d.push('W','W','W4','W4','WX','WR','WS');return sh(d)}
 const kWild=c=>c[0]=='W',kVal=c=>c.slice(1);
 const kCan=(c,st)=>kWild(c)||c[0]==st.color||kVal(c)==kVal(st.disc[st.disc.length-1]);
 function kNew(ids,names,o){const c5=!!(o?o.c5:S.kc5);const st={c5,order:ids,names,hands:{},deck:kDeck(c5),disc:[],dir:1,turn:0,one:{},drew:null,winner:null,msg:'',ts:Date.now()};
