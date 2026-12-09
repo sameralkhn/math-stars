@@ -652,7 +652,7 @@ body:has(.kpbar) #chatw,body:has(.kpbar) #invb,body:has(.kpbar) #syncb,body:has(
 <body>
 <div id="app"></div>
 <script>
-const VER='2.44.1';
+const VER='2.44.2';
 const $=s=>document.querySelector(s),app=$('#app');
 let S={f:{},stars:{},sound:true};
 try{Object.assign(S,JSON.parse(localStorage.getItem('mt')||'{}'))}catch(e){}
@@ -1443,12 +1443,13 @@ const kCan=(c,st)=>kWild(c)||c[0]==st.color||kVal(c)==kVal(st.disc[st.disc.lengt
 function kNew(ids,names,o){const c5=!!(o?o.c5:S.kc5);const st={c5,order:ids,names,hands:{},deck:kDeck(c5),disc:[],dir:1,turn:0,one:{},drew:null,winner:null,msg:'',ts:Date.now()};
 ids.forEach(u=>st.hands[u]=st.deck.splice(0,5));let f;do{f=st.deck.shift();if(kWild(f)||/[SRD]/.test(kVal(f))){st.deck.push(f);f=null}}while(!f);st.disc.push(f);st.color=f[0];return st}
 function kDraw(st,u,n){for(let i=0;i<n;i++){if(!st.deck.length){const top=st.disc.pop();st.deck=sh(st.disc);st.disc=[top]}if(st.deck.length)st.hands[u].push(st.deck.shift())}}
+const kVic=(st,sk)=>{const n=st.order.length;return kNext(st,1+(n>1?sk%(n-1):0))};// الضحية لا يكون صاحب الدور أبدًا
 const kNext=(st,k=1)=>((st.turn+st.dir*k)%st.order.length+st.order.length)%st.order.length;
 // تطبيق حركة: لعب ورقة (مع لون للأوراق الملوّنة)، أو سحب، أو تمرير
 // سجل الأحداث: كل حركة ناجحة تُضاف إلى st.log (آخر 80)
 function kLogAdd(st,m,c){st.log=st.log||[];st.log.push({m,c:c||'',t:Date.now()});if(st.log.length>80)st.log.splice(0,st.log.length-80)}
 function kMove(st,u,mv){const n0=st.disc.length,ok=kMove0(st,u,mv);if(ok)kLogAdd(st,st.msg,st.disc.length>n0?st.disc[st.disc.length-1]:(mv.t=='draw'?'draw':''));return ok}
-function kMove0(st,u,mv){if(mv.t=='end'){const hu=st.order[st.turn];if(st.winner||(!st.c5&&!st.pend)||(hu!==u&&!mv.force))return false;const was=!!st.pend,sk=st.pend?st.pend.sk||0:0;delete st.pend;st.drew=null;st.turn=kNext(st,1+sk);st.msg=st.names[hu]+(was?' أنهى دوره':' ⏱️ انتهى وقته');return true}
+function kMove0(st,u,mv){if(mv.t=='end'){const hu=st.order[st.turn];if(st.winner||(!st.c5&&!st.pend)||(hu!==u&&!mv.force))return false;const was=!!st.pend,sk=st.pend?st.pend.sk||0:0;delete st.pend;st.drew=null;st.turn=kNext(st,1+Math.min(sk,st.order.length-1));st.msg=st.names[hu]+(was?' أنهى دوره':' ⏱️ انتهى وقته');return true}
 const me=st.order[st.turn];if(me!==u||st.winner)return false;const h=st.hands[u],nm=st.names[u];
 if(mv.t=='draw'&&st.pend)return false;
 if(mv.t=='draw'){if(st.drew)return false;kDraw(st,u,1);const c=h[h.length-1];if(kCan(c,st)){st.drew=c;st.msg=nm+' سحب ورقة'}else{st.drew=null;st.msg=nm+' سحب ومرّر';st.turn=kNext(st)}delete st.one[u];return true}
@@ -1459,10 +1460,10 @@ if(h.length==1&&!st.one[u]&&!pn){kDraw(st,u,2);msg=nm+' نسي أن يقول «�
 if(!h.length){st.winner=u;st.msg=nm+' فاز!';return true}
 if(h.length>1)delete st.one[u];
 if(v=='R'){st.dir*=-1;sk=n==2?1:0;msg+=' (⇄ عكس الاتجاه)'}
-else if(v=='S'){msg+=' (⊘ تخطّي '+st.names[st.order[kNext(st,1+sk)]]+')';sk++}
-else if(v=='X'){st.dir*=-1;sk=0;const nx=st.order[kNext(st,1+sk)];kDraw(st,nx,4);sk++;msg+=` (⇄ عكس الاتجاه و${st.names[nx]} يسحب 4 أوراق)`}
-else if(v=='D'||v=='4'){const nx=st.order[kNext(st,1+sk)];kDraw(st,nx,v=='D'?2:4);sk++;msg+=v=='D'?` (${st.names[nx]} يسحب ورقتين)`:` (${st.names[nx]} يسحب 4 أوراق)`}
-if(kWild(c))msg+=' • اللون '+KN[st.color];if(pn)msg+=` (الورقة ${pn+1})`;if(st.c5&&pn<2&&h.some(x=>kCan(x,st))){st.pend={u,t:Date.now(),n:pn+1,sk};msg+=' ⚡'}else st.turn=kNext(st,1+sk);st.msg=msg;return true}
+else if(v=='S'){msg+=' (⊘ تخطّي '+st.names[st.order[kVic(st,sk)]]+')';sk++}
+else if(v=='X'){st.dir*=-1;sk=0;const nx=st.order[kVic(st,sk)];kDraw(st,nx,4);sk++;msg+=` (⇄ عكس الاتجاه و${st.names[nx]} يسحب 4 أوراق)`}
+else if(v=='D'||v=='4'){const nx=st.order[kVic(st,sk)];kDraw(st,nx,v=='D'?2:4);sk++;msg+=v=='D'?` (${st.names[nx]} يسحب ورقتين)`:` (${st.names[nx]} يسحب 4 أوراق)`}
+if(kWild(c))msg+=' • اللون '+KN[st.color];if(pn)msg+=` (الورقة ${pn+1})`;if(st.c5&&pn<2&&h.some(x=>kCan(x,st))){st.pend={u,t:Date.now(),n:pn+1,sk};msg+=' ⚡'}else st.turn=kNext(st,1+Math.min(sk,n-1));st.msg=msg;return true}
 // ----- الواجهة -----
 function cardsHome(){clr();gFeeSet('cardsHome');cpOff&&cpOff();if(KG&&KG.uns){KG.uns();KG=null}const g=GD(),can=g>=FEE,m=S.km||'bot',nb=S.kb||2;
 const b=(v,l)=>`<button class="${m==v?'on':''}" onclick="S.km='${v}';save();cardsHome()">${l}</button>`;
