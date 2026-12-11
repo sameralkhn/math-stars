@@ -1,5 +1,5 @@
 // ===== نجوم الضرب — js/core.js: الأساس: الحالة والحفظ، الصوت، الذهب وسجلّه، الجلسات، الصفحة الرئيسية وجداول الضرب =====
-const VER='2.45.0';
+const VER='2.45.1';
 const $=s=>document.querySelector(s),app=$('#app');
 let S={f:{},stars:{},sound:true};
 try{Object.assign(S,JSON.parse(localStorage.getItem('mt')||'{}'))}catch(e){}

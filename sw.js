@@ -1,5 +1,5 @@
 // يجعل اللعبة تعمل بدون إنترنت بعد أول فتح، ويجلب أحدث نسخة عند توفر الاتصال.
-const C='math-stars-2.45.0',FILES=["./","index.html","firebase-config.js","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","css/app.css","js/core.js","js/pages.js","games/race.js","games/flash.js","js/nav.js","games/mini.js","games/cards.js","games/arcade.js","games/tarneeb.js","games/xo.js","games/c4.js","js/gifts.js","games/idris.js","js/rooms.js","games/atari.js","games/contest.js","data/science.js","games/contest-end.js","games/wchain.js","js/account.js","js/boot.js"];
+const C='math-stars-2.45.1',FILES=["./","index.html","firebase-config.js","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","css/app.css","js/core.js","js/pages.js","games/race.js","games/flash.js","js/nav.js","games/mini.js","games/cards.js","games/arcade.js","games/tarneeb.js","games/xo.js","games/c4.js","js/gifts.js","games/idris.js","js/rooms.js","games/atari.js","games/contest.js","data/science.js","games/contest-end.js","games/wchain.js","js/account.js","js/boot.js"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)));self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!='GET'||u.origin!=location.origin)return;
