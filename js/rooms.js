@@ -72,8 +72,8 @@ function roomShare(){if(!INV)return;const K=INVK[INV.k]||[],u=APPURL+'?join='+IN
 
 // ===== 🏁 غرف التحدي: أي لعبة فردية يلعبها عدة لاعبين في نفس الوقت =====
 let CR=null;
-const CHX=['contest','cardsHome','tarneeb','xo','c4','idris','wchain'];
-const chGames=()=>GSEC.flatMap(x=>x[3]).filter(g=>!CHX.includes(g[0]));
+const CHX=['contest','cards','cardsHome','tarneeb','xo','c4','idris','wchain'];
+const chGames=()=>GSEC.flatMap(x=>x[3]).filter(g=>!CHX.includes(g[0])).concat(GHID.map(g=>[g[0],g[1],g[2],'']));
 function chHome(){clr();const L=chGames();if(!S.chg||!L.some(g=>g[0]==S.chg))S.chg=L[0][0];
 shell('غرف التحدي 🏁',`<div class="card kintro"><div style="font-size:46px">🏁</div><p class=sm>أنشئ غرفة واختر أي لعبة، وادعُ أصدقاءك. يلعب الجميع نفس اللعبة في نفس الوقت، كلٌّ من جهازه، ثم تظهر النتائج: الأكثر نجومًا ثم الأسرع يفوز 🏆</p>
 ${!FB?`<p>☁️ تحتاج فتح اللعبة من رابطها على الإنترنت.</p>`:!UID?`<p>👤 سجّل الدخول أولًا.</p><button class=big onclick=acc()>👤 تسجيل الدخول</button>`:`<label class=cplb for=chn>✏️ اسمك</label><input id=chn class=nm maxlength=20 value="${esc(S.cpme||S.nm||'')}" placeholder="اكتب اسمك">

@@ -83,21 +83,21 @@ ${NOTES.length?`<details><summary class=sm>آخر الإشعارات المرس�
 <label class=cplb for=admmsg>📢 رسالة تظهر للجميع في الصفحة الرئيسية</label><textarea id=admmsg class=nm rows=2 maxlength=200 placeholder="اتركها فارغة لإخفائها">${esc(CFG.msg||'')}</textarea><button class=buy onclick="admCfg('msg',$('#admmsg').value.trim())">💾 حفظ الرسالة</button>
 <label class=cplb for=admbl>⛔ إيقاف إيميل (حتى قبل أن يسجّل)</label><div class=admrow><input id=admbl class=nm dir=ltr type=email placeholder="name@example.com"><button class=buy onclick=admBlockEmail()>إيقاف</button></div>${(CFG.blocked||[]).map(e=>`<div class=admchip><span dir=ltr>${esc(e)}</span><button onclick="admUnblockEmail('${esc(e)}')">↩️ إلغاء</button></div>`).join('')}</div>
 `}${ADM.sel?admUser():''}`)}
-function admGames(){const sel=ADM.gs=ADM.gs||new Set(),all=GSEC.flatMap(x=>x[3].map(g=>g[0])),n=sel.size;
+function admGames(){const sel=ADM.gs=ADM.gs||new Set(),all=GSECP().flatMap(x=>x[3].map(g=>g[0])),n=sel.size;
 const pill=f=>{const v=gFee(f);return v?`<em class=agp>🪙 ${v.toLocaleString('en')}</em>`:'<em class="agp free">مجانية</em>'};
 const secAll=L=>L.every(g=>sel.has(g[0]));
 return `<div class=card style="padding:12px"><div class=agtop><b>🎮 أسعار الدخول</b><button class="agsel${n==all.length?' on':''}" onclick="admGSel('*')">${n==all.length?'☑️ إلغاء الكل':'☐ تحديد الكل'}</button></div><p class=sm style="margin:2px 0 8px">المس الألعاب لتحديدها، ثم اكتب السعر في الأسفل وطبّقه عليها مرة واحدة.</p>
-${GSEC.map(([ic,t,col,L],si)=>`<div class=agsh style="--c:${col}"><span>${ic} ${t}</span><button onclick="admGSel(${si})">${secAll(L)?'إلغاء القسم':'تحديد القسم'}</button></div><div class=aggrid>${L.map(([f,e,nm])=>`<button class="agt${sel.has(f)?' on':''}" style="--c:${col}" onclick="admGSel('${f}')"><i class=agck>${sel.has(f)?'✓':''}</i><span class=age>${e}</span><b>${nm}</b>${pill(f)}${gFee(f)&&['cardsHome','tarneeb','xo','c4','idris'].includes(f)?`<small>🏆 فوز ${gRw(gFee(f)).toLocaleString('en')}</small>`:''}</button>`).join('')}</div>`).join('')}</div>
+${GSECP().map(([ic,t,col,L],si)=>`<div class=agsh style="--c:${col}"><span>${ic} ${t}</span><button onclick="admGSel(${si})">${secAll(L)?'إلغاء القسم':'تحديد القسم'}</button></div><div class=aggrid>${L.map(([f,e,nm])=>`<button class="agt${sel.has(f)?' on':''}" style="--c:${col}" onclick="admGSel('${f}')"><i class=agck>${sel.has(f)?'✓':''}</i><span class=age>${e}</span><b>${nm}</b>${pill(f)}${gFee(f)&&['cardsHome','tarneeb','xo','c4','idris'].includes(f)?`<small>🏆 فوز ${gRw(gFee(f)).toLocaleString('en')}</small>`:''}</button>`).join('')}</div>`).join('')}</div>
 <div class="agbar${n?' on':''}"><div class=agbt>${n?`✅ محدد <b>${n}</b> ${n==1?'لعبة':'ألعاب'}`:'حدّد لعبة أو أكثر'}</div>
 <div class=agrow><input id=agv type=number inputmode=numeric min=0 step=50 dir=ltr placeholder="السعر" ${n?'':'disabled'}><button class=agapply ${n?'':'disabled'} onclick="admGApply(+$('#agv').value)">🪙 طبّق</button><button class="agapply free" ${n?'':'disabled'} onclick="admGApply(0)">مجانية</button></div>
 <div class=agq>${[100,250,500,1000,1500].map(v=>`<button ${n?'':'disabled'} onclick="$('#agv').value=${v}">${v.toLocaleString('en')}</button>`).join('')}</div>
 <p class=sm style="color:#cdd6f0;margin:6px 0 0">🏆 مكافأة الفائز تُحسب تلقائيًا: الرسوم + 25% (في الأوراق والطرنيب وإكس أو وإدريس)</p></div>`}
-function admGSel(k){const sel=ADM.gs=ADM.gs||new Set(),all=GSEC.flatMap(x=>x[3].map(g=>g[0]));
+function admGSel(k){const sel=ADM.gs=ADM.gs||new Set(),all=GSECP().flatMap(x=>x[3].map(g=>g[0]));
 if(k==='*'){if(sel.size==all.length)sel.clear();else all.forEach(f=>sel.add(f))}
-else if(typeof k=='number'){const L=GSEC[k][3].map(g=>g[0]),on=L.every(f=>sel.has(f));L.forEach(f=>on?sel.delete(f):sel.add(f))}
+else if(typeof k=='number'){const L=GSECP()[k][3].map(g=>g[0]),on=L.every(f=>sel.has(f));L.forEach(f=>on?sel.delete(f):sel.add(f))}
 else sel.has(k)?sel.delete(k):sel.add(k);const y=scrollY;admin();scrollTo(0,y)}
 async function admGApply(v){const sel=ADM.gs;if(!sel||!sel.size)return;v=Math.max(0,Math.round(v||0));if(isNaN(v))return toast('اكتب سعرًا صحيحًا');
-const fees={};GSEC.forEach(x=>x[3].forEach(g=>fees[g[0]]=gFee(g[0])));sel.forEach(f=>fees[f]=v);
+const fees={};GSECP().forEach(x=>x[3].forEach(g=>fees[g[0]]=gFee(g[0])));sel.forEach(f=>fees[f]=v);
 try{await FB.d.collection('config').doc('app').set({fees,ts:Date.now(),by:(UEM||'').toLowerCase()},{merge:true});CFG.fees=fees;toast(`✅ ${v?'السعر 🪙 '+v.toLocaleString('en'):'مجانية'} لـ ${sel.size} ${sel.size==1?'لعبة':'ألعاب'}`);sel.clear();const y=scrollY;admin();scrollTo(0,y)}catch(e){netErr(e)}}
 async function admGBonus(v){v=Math.max(0,Math.round(v||0));const bonus=Object.assign({},CFG.bonus||{});[...ADM.gs].filter(f=>GINT.includes(f)).forEach(f=>bonus[f]=v);
 try{await FB.d.collection('config').doc('app').set({bonus,ts:Date.now()},{merge:true});CFG.bonus=bonus;toast('✅ حُفظت المكافأة');const y=scrollY;admin();scrollTo(0,y)}catch(e){netErr(e)}}

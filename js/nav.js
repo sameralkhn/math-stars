@@ -1,15 +1,20 @@
 // ===== نجوم الضرب — js/nav.js: صفحة الألعاب، رسوم الدخول، التنقل وزر الرجوع، نافذة التأكيد ask() =====
 // ===== صفحة الألعاب =====
 // صفحة الألعاب: أقسام منظّمة، وبطاقات بنفس الحجم والتصميم، ولكل قسم لون واحد
-const GSEC=[['🏆','المسابقات والترفيه','#f0a400',[['contest','🏆','تجميع الذهب','مسابقة فردية وجماعية'],['cardsHome','🃏','آخر ورقة','أوراق جماعية'],['tarneeb','♠️','الطرنيب','4 لاعبين'],['xo','❌','إكس أو','مع صديق أو الكمبيوتر'],['c4','🔴','الأربعة تربح','صُفّ 4 أقراص'],['idris','🪨','إدريس','لعبة الحصى الشعبية']]],
-['🏃','مغامرات','#ff6b5b',[['journey','🐰','رحلة الجزر','اقفز بين الجزر'],['race','🏎️','سباق السيارات','10 مراحل'],['dino','🦖','الهروب من الديناصور','حلّ لتركض أسرع'],['snake','🐛','الدودة','كُل الجواب الصحيح'],['tank','🪖','الدبابة','احمِ النسر 🦅'],['catg','🐱','القطة والسمك','أطعمها بالإجابات']]],
-['⚡','سرعة','#2e8bff',[['balloons','🎈','فرقعة البالونات','اضرب البالونة الصحيحة'],['meteor','☄️','حارس الأرض','أسقط النيازك'],['tfg','✅','صح أم خطأ','60 ثانية'],['frog','🐸','قفزة الضفدع','إلى الجزيرة']]],
-['🧩','تفكير وذاكرة','#8a63ff',[['quiz','🧠','اختبار النجوم','10 أسئلة'],['match','🎴','لعبة الذاكرة','طابِق البطاقات'],['arrows','🏹','متاهة الأسهم','لغز وطاقة'],['tower','🏗️','برج المكعبات','ابنِ 10 طوابق'],['seqg','🪜','السلسلة المفقودة','أكمل الجدول'],/* v1: لعبة الحرف الناقص */['letterg','🔤','الحرف الناقص','أكمل الكلمة'],/* v2: كوّن الكلمات */['wordg','🔠','كوّن الكلمات','شكّل كلمات من الحروف'],['wchain','🔗','سلسلة الكلمات','غرفة لعدة لاعبين']]]];
+// القسم الأول: ألعاب جمع الذهب (مجانية دائمًا). بقية الأقسام: ألعاب تصرف فيها ذهبك.
+const GEARN=['contest','cards'];
+const GSEC=[['🪙','اجمع الذهب — مجانًا','#18a999',[['contest','🏆','تجميع الذهب','12 لعبة: وحدك أو مع أصدقائك'],['cards','🎴','البطاقات','🪙 لكل بطاقة تعرفها']]],
+['🃏','ألعاب جماعية','#f0a400',[['cardsHome','🃏','آخر ورقة','أوراق جماعية'],['tarneeb','♠️','الطرنيب','4 لاعبين'],['xo','❌','إكس أو','مع صديق أو الكمبيوتر'],['c4','🔴','الأربعة تربح','صُفّ 4 أقراص'],['idris','🪨','إدريس','لعبة الحصى الشعبية'],['wchain','🔗','سلسلة الكلمات','غرفة لعدة لاعبين']]],
+['🏃','مغامرات','#ff6b5b',[['journey','🐰','رحلة الجزر','اقفز بين الجزر'],['dino','🦖','الهروب من الديناصور','حلّ لتركض أسرع'],['snake','🐛','الدودة','كُل الجواب الصحيح'],['tank','🪖','الدبابة','احمِ النسر 🦅'],['catg','🐱','القطة والسمك','أطعمها بالإجابات']]],
+['🧩','تفكير','#8a63ff',[['quiz','🧠','اختبار النجوم','10 أسئلة'],['arrows','🏹','متاهة الأسهم','لغز وطاقة']]]];
+// ألعاب صارت داخل «تجميع الذهب» فقط (لا تظهر مكررة في القائمة) — تبقى هنا لأسمائها
+const GHID=[['race','🏎️','سباق السيارات'],['balloons','🎈','فرقعة البالونات'],['meteor','☄️','حارس الأرض'],['tfg','✅','صح أم خطأ'],['frog','🐸','قفزة الضفدع'],['match','🎴','لعبة الذاكرة'],['tower','🏗️','برج المكعبات'],['seqg','🪜','السلسلة المفقودة'],['letterg','🔤','الحرف الناقص'],['wordg','🔠','كوّن الكلمات']];
+const GSECP=()=>GSEC.slice(1);
 const GDEF={cardsHome:1500,tarneeb:1500,c4:500},GINT=['cardsHome','tarneeb','contest'];
-const gFee=f=>{const v=((typeof CFG=='object'&&CFG.fees)||{})[f];return v==null?(GDEF[f]||0):Math.max(0,v|0)};
+const gFee=f=>{if(GEARN.includes(f))return 0;const v=((typeof CFG=='object'&&CFG.fees)||{})[f];return v==null?(GDEF[f]||0):Math.max(0,v|0)};
 const RWP=1.25,gRw=fee=>Math.round(fee*RWP);
 function gFeeSet(f){FEE=gFee(f);BONUS=gRw(FEE)}
-const gName=f=>{for(const s of GSEC)for(const g of s[3])if(g[0]==f)return g[1]+' '+g[2];return f};
+const gName=f=>{for(const s of GSEC)for(const g of s[3])if(g[0]==f)return g[1]+' '+g[2];for(const g of GHID)if(g[0]==f)return g[1]+' '+g[2];return f};
 let GPAY=null;
 // دفع رسوم مرة واحدة لكل مشاركة فعلية (لا عند فتح الصفحة)
 async function gPay(f,key){const fee=gFee(f);if(!fee)return true;S.gpk=S.gpk||[];if(S.gpk.includes(key))return true;const g=GD();
@@ -23,7 +28,7 @@ if(!await ask(`ادفع <b>🪙 ${fee.toLocaleString('en')}</b> لتدخل ال�
 S.gd=g-fee;gLog(-fee,'🎟️ دخول '+gName(f));GPAY={f,fee};save();toast(`🎟️ دفعت 🪙 ${fee.toLocaleString('en')}`);window[f]()}
 function games(){clr();const sc=cur?(S.scope=='one'||cur==1?'جدول '+cur:'الجداول 1–'+cur):'كل الجداول';
 shell('الألعاب 🎮',`<button class="big chcta" onclick="chHome()">🏁 غرف التحدي — العب أي لعبة مع أصدقائك</button><div class=gstat><span class=gsav>${AV()}</span><div><b>${esc(NM())}</b><small>🎯 ${sc}</small></div><span class=gsg onclick=gifts() style=cursor:pointer title=الهدايا>🪙 ${GD().toLocaleString('en')} 🎁</span><span class=gsb>🦘 ${BK()}</span></div>
-${GSEC.map(([ic,t,col,L])=>`<h3 class=gsh style="--c:${col}"><span>${ic}</span>${t}</h3><div class=ggd>${L.map(([f,e,n,d])=>`<button class=gt style="--c:${col}" onclick="gEnter('${f}')"><i>${e}</i><b>${n}</b><small>${d}</small>${gFee(f)>0?`<em class=gfee>🪙 ${gFee(f).toLocaleString('en')}</em>`:''}</button>`).join('')}</div>`).join('')}`)}
+${GSEC.map(([ic,t,col,L],si)=>`<h3 class=gsh style="--c:${col}"><span>${ic}</span>${t}</h3>${si==0?'<p class=gsub>اجمع الذهب هنا 💪 ثم اصرفه في الألعاب بالأسفل 👇</p>':si==1?'<p class=gsub>🎟️ ألعاب تدخلها بالذهب الذي جمعته</p>':''}<div class=ggd>${L.map(([f,e,n,d])=>`<button class="gt${si==0?' gearn':''}" style="--c:${col}" onclick="gEnter('${f}')"><i>${e}</i><b>${n}</b><small>${d}</small>${si==0?'<em class="gfee gfree">مجانًا</em>':gFee(f)>0?`<em class=gfee>🪙 ${gFee(f).toLocaleString('en')}</em>`:''}</button>`).join('')}</div>`).join('')}`)}
 // ===== التنقّل وزر الرجوع (السحب للخلف) =====
 // المستوى 0: الرئيسية، 1: الصفحات، 2: الألعاب داخل «الألعاب». الرجوع يعيد للمستوى السابق، ومن الرئيسية يخرج مباشرة.
 const LV={notes:1,admin:2,ledger:1,cpHist:'r',learn:1,cards:1,shop:'r',settings:'r',garage:'r',acc:1,games:1,contest:2,tarneeb:2,xo:2,c4:2,chHome:2,idris:2,dino:2,snake:2,tank:2,catg:2,arrows:2,cardsHome:2,frog:2,tower:2,meteor:2,tfg:2,seqg:2,letterg:2,wordg:2,wchain:2,wRejView:'r',journey:2,race:2,balloons:2,quiz:2,match:2,collect:'r'},ORIG={};
