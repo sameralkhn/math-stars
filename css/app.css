@@ -633,3 +633,10 @@ body:has(.kpbar) #chatw,body:has(.kpbar) #invb,body:has(.kpbar) #syncb,body:has(
 .kpend{width:100%;background:#fff4d6;border-radius:14px;padding:6px 10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;position:relative;overflow:hidden;box-sizing:border-box}.kpend b{font-size:14px}.kpend i{position:absolute;left:0;bottom:0;height:5px;background:#ff8a1f;width:100%;animation:kpendb 3s linear forwards}@keyframes kpendb{to{width:0}}.kpend .buy{margin:0;padding:6px 12px;font-size:14px}
 
 .gsub{margin:-4px 4px 8px;font-size:14px;opacity:.75;text-align:center}.gfee.gfree{background:#d9f7ee!important;color:#0d7a5f!important}.gt.gearn{box-shadow:0 0 0 3px #18a99955,0 6px 0 #18a99933}
+.ehero{background:linear-gradient(135deg,#ffcf3f 0%,#ffb21a 45%,#18b98f 100%);border-radius:24px;padding:14px;margin:0 0 14px;box-shadow:0 8px 0 #0d8f6c55,0 12px 26px #ffb21a55;color:#1b2a5c;position:relative;overflow:hidden}
+.ehero:before{content:'';position:absolute;inset:-40% -20% auto auto;width:180px;height:180px;background:radial-gradient(circle,#fff8 0,#fff0 70%);pointer-events:none}
+.ehtop{display:flex;align-items:center;gap:10px;margin-bottom:10px}.ehtop>div{flex:1;text-align:right}.ehtop b{display:block;font-size:20px;font-weight:900;white-space:nowrap}.ehtop small{font-size:13px;opacity:.85}
+.ehcoin{font-size:40px;animation:ehsp 3s ease-in-out infinite;filter:drop-shadow(0 3px 0 #b97c00)}@keyframes ehsp{50%{transform:translateY(-4px) rotate(-8deg)}}
+.ehbal{background:#fffd;border-radius:999px;padding:6px 12px;font-weight:900;font-size:15px;white-space:nowrap}
+.ehbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ehbtns button{border:0;border-radius:18px;background:#fff;padding:12px 6px 10px;font:inherit;color:#1b2a5c;cursor:pointer;box-shadow:0 5px 0 #0002;display:flex;flex-direction:column;align-items:center;gap:2px}
+.ehbtns button:active{transform:translateY(3px);box-shadow:0 2px 0 #0002}.ehbtns i{font-style:normal;font-size:34px}.ehbtns b{font-size:17px;font-weight:900}.ehbtns small{font-size:12px;opacity:.7}
