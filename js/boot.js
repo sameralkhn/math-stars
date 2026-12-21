@@ -1,3 +1,5 @@
+// شبكة أمان: إن حدث خطأ وبقيت الصفحة فارغة نعرض رسالة بدل شاشة بيضاء
+addEventListener('error',e=>{setTimeout(()=>{const a=document.getElementById('app');if(a&&!a.innerText.trim())a.innerHTML=`<div class=card style="margin:30px 12px;text-align:center"><h2>⚠️ حدث خطأ في البرنامج</h2><p class=sm dir=ltr>${String(e.message||'').replace(/</g,'&lt;')}</p><button class=big onclick="location.reload()">🔄 إعادة التحميل</button><button class=big style="background:#5b6b8c" onclick="try{home()}catch(x){}">🏠 الرئيسية</button></div>`},300)});
 // ===== نجوم الضرب — js/boot.js: التشغيل (آخر ملف): لفّ التنقل وبدء البرنامج =====
 // التشغيل: يُحمَّل آخرًا بعد كل الملفات.
 // يلفّ دوال الصفحات (LV في js/nav.js) لتسجيل التنقل وزر الرجوع، ثم يبدأ البرنامج.
