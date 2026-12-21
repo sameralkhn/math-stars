@@ -713,3 +713,5 @@ body.qfson{overflow:hidden}.qfs{position:fixed;inset:0;z-index:75;background:#fd
 .qfhd{position:absolute;top:0;left:0;right:0;z-index:1;display:flex;justify-content:space-between;gap:10px;padding:max(10px,env(safe-area-inset-top)) 16px 0;font-family:'Amiri Quran','Amiri',serif;font-size:17px;color:#4a3b1f;pointer-events:none}.qfhd span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .qfpn{position:absolute;bottom:max(8px,env(safe-area-inset-bottom));left:0;right:0;z-index:1;text-align:center;font-family:'Amiri Quran','Amiri',serif;font-size:18px;color:#4a3b1f;pointer-events:none}
 .qfs .qfimg{padding:40px 0 34px!important}
+
+.qbb .qrb{white-space:nowrap;font-size:13px}
