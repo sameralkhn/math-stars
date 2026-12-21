@@ -7,3 +7,5 @@ Object.keys(LV).forEach(n=>{const o=window[n];ORIG[n]=o;window[n]=function(){if(
 addEventListener('load',fbInit);
 if('serviceWorker'in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(curD()>0)history.go(-curD());else{history.replaceState({d:0},'');home()}
+// الرجوع إلى صفحة المصحف إن أُغلق البرنامج فجأة أثناء القراءة
+setTimeout(()=>{try{qResumeBoot()}catch(e){}},700);
