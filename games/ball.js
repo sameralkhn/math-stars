@@ -1,12 +1,21 @@
 // ===== نجوم الضرب — games/ball.js: الكرة النطّاطة 🔴 (كرة تتحرك بالجاذبية وتنطّ، وتجيب بلمس فقاعة الجواب الصحيح) =====
 // تستعمل أدوات الألعاب العامة من games/atari.js: rQ و rHud و rEnd و rLv
 let BL=null;
-const BLW=520,BLH=480; // أبعاد اللوحة المنطقية
+let BLW=520;const BLH=480; // أبعاد اللوحة المنطقية (العرض يتغير في الوضع العرضي)
 function ball(){clr();if(BL)BL.on=0;const lv=S.bll||1;BL={lv,on:0,ok:0,e:0,hp:3,goal:[0,8,10,12][lv],keys:{}};
-shell('الكرة النطّاطة 🔴',`<div id=rq class=rq>🔴 المس فقاعة الجواب الصحيح!</div><div class=bwrap><canvas id=blcv width=${BLW} height=${BLH}></canvas><div id=rhud class=rhud></div></div>
+shell('الكرة النطّاطة 🔴',`<div class=bgame id=bgame><button class=blx onclick=blLand(0) aria-label="خروج من الوضع العرضي">✕</button><div id=rq class=rq>🔴 المس فقاعة الجواب الصحيح!</div><div class=bwrap><canvas id=blcv width=${BLW} height=${BLH}></canvas><div id=rhud class=rhud></div></div>
 <div class=bpad><button class=bpl onpointerdown="blKey('l',1,event)" onpointerup="blKey('l',0)" onpointerleave="blKey('l',0)" onpointercancel="blKey('l',0)" oncontextmenu="return false">⬅️</button><button class=bpj onpointerdown="blKey('j',1,event)" onpointerup="blKey('j',0)" onpointerleave="blKey('j',0)" onpointercancel="blKey('j',0)" oncontextmenu="return false">⤴️<small>نطّ</small></button><button class=bpr onpointerdown="blKey('r',1,event)" onpointerup="blKey('r',0)" onpointerleave="blKey('r',0)" onpointercancel="blKey('r',0)" oncontextmenu="return false">➡️</button></div>
-<div id=rpan class=card><h2>🔴 الكرة النطّاطة</h2><p>دحرج الكرة بالسهمين وانطّ بالزر الأوسط. الكرة ثقيلة: تسقط بوزنها وترتدّ عن الأرض. عند كل بوابة ⛔ قف تحت <b>فقاعة الجواب الصحيح</b> وانطّ إليها لتُفتح البوابة. الحفر والأشواك تُنقص قلبًا ❤️</p>${rLv('bll','ball')}<button class=big onclick=blGo()>🔴 ابدأ</button></div>`);
-blKeys();blBuild();blDraw()}
+<div id=rpan class=card><h2>🔴 الكرة النطّاطة</h2><p>دحرج الكرة بالسهمين وانطّ بالزر الأوسط. الكرة ثقيلة: تسقط بوزنها وترتدّ عن الأرض. عند كل بوابة ⛔ قف تحت <b>فقاعة الجواب الصحيح</b> وانطّ إليها لتُفتح البوابة. الحفر والأشواك تُنقص قلبًا ❤️</p>${rLv('bll','ball')}<button class=big onclick=blGo()>🔴 ابدأ</button><button class=big style="background:#3b7ddd" onclick=blLand(1)>📱↔️ العب بالعرض</button></div></div>`);
+blKeys();blBuild();blFit();blDraw()}
+// 📱↔️ الوضع العرضي: ملء الشاشة وقفل الاتجاه (أندرويد)، أو تلقائيًا عند تدوير الجوال
+function blLand(on){const el=$('#bgame');if(!el)return;S.blland=on?1:0;save();
+if(on){try{const d=document.documentElement;(d.requestFullscreen?d.requestFullscreen({navigationUI:'hide'}):Promise.reject()).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{})}catch(e){}
+ if(innerHeight>innerWidth)toast('📱↔️ أدِر الجوال بالعرض')}
+else{try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}}
+setTimeout(blFit,250)}
+function blFit(){const el=$('#bgame'),cv=$('#blcv');if(!el||!cv)return;const wide=innerWidth>innerHeight,land=wide&&(S.blland||innerHeight<560);el.classList.toggle('land',land);document.body.classList.toggle('bland',land);
+const nw=land?Math.round(Math.max(520,Math.min(1100,BLH*innerWidth/innerHeight))):520;if(nw!==BLW){BLW=nw;cv.width=BLW;if(BL&&BL.o)BL.cam=BL.o.x-BLW*.35}blDraw()}
+addEventListener('resize',()=>{if($('#bgame'))blFit();else document.body.classList.remove('bland')});
 function blKey(k,on,ev){if(ev)ev.preventDefault();if(!BL)return;BL.keys[k]=on;if(k=='j'&&on)BL.jq=0.15}
 function blKeys(){const m={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'j',' ':'j',w:'j',a:'l',d:'r'},h=e=>{if(!$('#blcv')){removeEventListener('keydown',h);removeEventListener('keyup',u);return}const k=m[e.key];if(k){e.preventDefault();if(!e.repeat)blKey(k,1)}},u=e=>{const k=m[e.key];if(k)blKey(k,0)};addEventListener('keydown',h);addEventListener('keyup',u)}
 // بناء المرحلة: منصّات وحفر وأشواك وبوابات أسئلة
@@ -19,7 +28,7 @@ for(let i=0;zi<g.goal;i++){const gap=i%3==2?0:60+R(40+lv*25),dy=(R(3)-1)*(30+lv*
  x+=w}
 P.push({x:x+80,y:380,w:600,h:BLH});g.flag={x:x+300,y:380};g.P=P;g.SP=SP;g.Z=Z;g.zi=0;
 g.o={x:0,y:300,vx:0,vy:0,r:22,rot:0,gr:0};g.safe={x:0,y:300};g.cam=0;g.t=0;g.inv=0}
-function blGo(){const g=BL;blBuild();g.on=1;g.ok=0;g.e=0;g.hp=3;g.keys={};$('#rpan').innerHTML='<p class=sm style="margin:0">⬅️ ➡️ للدحرجة • ⤴️ للنطّ (أو المسطرة والأسهم في لوحة المفاتيح)</p>';blQ();rHud(g);g.tt=0;requestAnimationFrame(t=>blLoop(t,g))}
+function blGo(){const g=BL;blBuild();g.on=1;g.ok=0;g.e=0;g.hp=3;g.keys={};$('#rpan').innerHTML='<p class="sm bltip" style="margin:0">⬅️ ➡️ للدحرجة • ⤴️ للنطّ (أو المسطرة والأسهم في لوحة المفاتيح)</p>';blQ();rHud(g);g.tt=0;requestAnimationFrame(t=>blLoop(t,g))}
 function blQ(){const g=BL,z=g.Z[g.zi];if(!z)return;rQ(g);z.bub.forEach((b,j)=>{b.v=g.vals[j]??g.ans;b.alive=1;b.bad=0});if(!z.bub.some(b=>b.v==g.ans))z.bub[R(3)].v=g.ans}
 function blHit(msg,stay){const g=BL;if(g.inv>0)return;g.hp--;g.e++;oops();vib(120);toast(msg);rHud(g);if(g.hp<=0){g.on=0;blDraw();return rEnd(g,0,'الكرة النطّاطة','ball')}
 g.inv=1.2;if(stay)return;const b=g.o;b.x=g.safe.x;b.y=g.safe.y-60;b.vx=0;b.vy=0}

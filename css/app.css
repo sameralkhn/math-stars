@@ -645,3 +645,14 @@ body:has(.kpbar) #chatw,body:has(.kpbar) #invb,body:has(.kpbar) #syncb,body:has(
 .ehgic{display:grid;grid-template-columns:repeat(4,22px);gap:2px;flex:none}.ehgic i{font-style:normal;font-size:18px;line-height:22px;text-align:center;animation:ehbob 2.4s ease-in-out infinite;animation-delay:calc(var(--i)*.15s)}@keyframes ehbob{50%{transform:translateY(-3px)}}
 .bwrap{position:relative;width:100%;max-width:calc((100svh - 330px)*13/12);min-width:260px;margin:0 auto}.bwrap canvas{width:100%;display:block;border-radius:16px;box-shadow:0 6px 0 #0002;touch-action:none}
 .bpad{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:10px;margin:8px 0;direction:ltr;user-select:none;-webkit-user-select:none}.bpad button{border:0;border-radius:18px;background:#fff;font-size:30px;padding:12px 0;box-shadow:0 5px 0 #0002;touch-action:none;-webkit-touch-callout:none;color:#1b2a5c}.bpad button:active{transform:translateY(3px);box-shadow:0 2px 0 #0002}.bpad .bpj{background:#ff5b6b;color:#fff;display:flex;flex-direction:column;align-items:center;font-size:26px}.bpad .bpj small{font-size:13px;font-weight:900}
+.blx{display:none}
+body.bland{overflow:hidden}.bgame.land{position:fixed;inset:0;z-index:70;background:#7cc7ff}
+.bgame.land .bwrap{position:absolute;inset:0;max-width:none;width:100%;height:100%;margin:0}.bgame.land .bwrap canvas{width:100%;height:100%;border-radius:0;box-shadow:none}
+.bgame.land #rq{position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:3;font-size:20px;padding:4px 18px;margin:0;white-space:nowrap;opacity:.95}
+.bgame.land .rhud{position:absolute;top:8px;left:56px;right:12px;z-index:3;background:none;pointer-events:none}
+.bgame.land .bpad{position:absolute;bottom:12px;left:12px;right:12px;display:flex;gap:12px;margin:0;z-index:3;pointer-events:none}
+.bgame.land .bpad button{pointer-events:auto;width:84px;height:84px;padding:0;background:#ffffffcc;font-size:30px}.bgame.land .bpad .bpl{order:1}.bgame.land .bpad .bpr{order:2}.bgame.land .bpad .bpj{order:3;margin-left:auto;width:104px;height:104px;background:#ff5b6bdd}
+.bgame.land #rpan{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);width:min(44%,440px);z-index:4;margin:0;padding:8px 12px;max-height:70%;overflow:auto;font-size:14px}
+.bgame.land #rpan h2{font-size:18px;margin:2px 0}.bgame.land #rpan .big{padding:8px;font-size:16px;margin:4px 0}
+.bgame.land .blx{display:block;position:absolute;top:8px;left:8px;z-index:5;width:40px;height:40px;border:0;border-radius:50%;background:#fffc;font-size:18px;font-weight:900;color:#1b2a5c}
+.bgame.land #rpan:has(.bltip){display:none}
