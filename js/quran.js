@@ -70,11 +70,16 @@ function qStop(){const q=QR;if(q&&q.au){try{q.au.pause()}catch(e){}q.au=null}if(
 const QIMG={k:['مجمع الملك فهد',n=>[`https://raw.githubusercontent.com/abarizqon/quran-pages-images/main/kfgqpc/hafs-wasat/${n}.jpg`]],
 h:['مصحف المدينة HD',n=>{const p=String(n).padStart(3,'0');return[`https://raw.githubusercontent.com/abarizqon/quran-pages-images/main/madani-hd/page${p}.png`,`https://raw.githubusercontent.com/GovarJabbar/Quran-PNG/master/${p}.png`]}]};
 const qImgSrcs=n=>{const a=S.qis||'k',b=a=='k'?'h':'k';return[...QIMG[a][1](n),...QIMG[b][1](n)]};
-async function qImg(p){p=Math.max(1,Math.min(604,+p));clr();qStop();qRecs();const L=qImgSrcs(p);
-shell('🖼️ صفحة '+p,`<div class=qibar><div class=seg>${Object.entries(QIMG).map(([k,v])=>`<button class="${(S.qis||'k')==k?'on':''}" onclick="S.qis='${k}';save();qImg(${p})">${v[0]}</button>`).join('')}</div></div>
-<div id=qbox class="qbox qimgbox"><img id=qimg alt="صفحة ${p}" src="${L[0]}" data-i=0 onerror="qImgErr(this,${p})" onload="this.classList.add('ok')"><p class=qimgl>⏳ جارٍ تحميل الصفحة…</p></div>
-<div class=qnav><button ${p>1?'':'disabled'} onclick="qImg(${p-1})">→ السابقة</button><button onclick="quran()">📗 الفهرس</button><button ${p<604?'':'disabled'} onclick="qImg(${p+1})">التالية ←</button></div><div id=qbar class=qbar></div>`);
-qSwipe($('#qbox'),d=>qImg(p+d));S.qbm={m:'i',p};save();
+async function qImg(p){p=Math.max(1,Math.min(604,+p));const keep=!!$('#qfs');if(!keep){clr();qStop();qRecs();shell('🖼️ المصحف','<div id=qfs class=qfs></div>');qFull(1)}
+const L=qImgSrcs(p),w=$('#qfs');if(!w)return;const ui=w.classList.contains('ui');
+w.innerHTML=`<div class=qfimg id=qbox><img id=qimg alt="صفحة ${p}" src="${L[0]}" data-i=0 onerror="qImgErr(this,${p})" onload="this.classList.add('ok')"><p class=qimgl>⏳ جارٍ تحميل الصفحة ${p}…</p></div>
+<div class=qftop><button onclick="qFull(0);quran()">✕</button><b>صفحة ${p}</b><span class=seg>${Object.entries(QIMG).map(([k,v])=>`<button class="${(S.qis||'k')==k?'on':''}" onclick="event.stopPropagation();S.qis='${k}';save();qImg(${p})">${v[0]}</button>`).join('')}</span></div>
+<div class=qfbot><div class=qnav><button ${p<604?'':'disabled'} onclick="event.stopPropagation();qImg(${p+1})">التالية ←</button><input class=nm inputmode=numeric dir=ltr value=${p} onclick="event.stopPropagation()" onchange="qImg(+this.value||${p})"><button ${p>1?'':'disabled'} onclick="event.stopPropagation();qImg(${p-1})">→ السابقة</button></div><div id=qbar class="qbar qbar-in" onclick="event.stopPropagation()"></div></div>`;
+w.classList.toggle('ui',ui);w.onclick=e=>{if(e.target.closest('.qftop,.qfbot'))return;w.classList.toggle('ui')};
+qSwipe(w,d=>qImg(p+d));S.qbm={m:'i',p};save();
 if(p<604){const im=new Image();im.src=qImgSrcs(p+1)[0]}
 QR={mode:'p',img:1,n:p,sel:null,pl:-1,ay:[]};try{const j=await qJ(`page/${p}/quran-uthmani`);if(QR&&QR.n==p&&$('#qimg'))QR.ay=j.data.ayahs.map(x=>({s:x.surah.number,a:x.numberInSurah,t:'',j:x.juz,p}));qBar()}catch(e){}}
-function qImgErr(el,p){const L=qImgSrcs(p),i=+el.dataset.i+1;if(i<L.length){el.dataset.i=i;el.src=L[i];return}el.remove();const b=$('#qbox');if(b)b.innerHTML=`<p style="text-align:center;padding:20px 0">⚠️ تعذّر تحميل صورة الصفحة.</p><button class=big onclick="qPage(${p})">🕌 اعرض الصفحة نصًّا</button><button class=big style="background:#5b6b8c" onclick="qImg(${p})">🔄 إعادة المحاولة</button>`}
+// ملء الشاشة تلقائيًا عند فتح صور المصحف، والخروج عند الإغلاق
+function qFull(on){document.body.classList.toggle('qfson',!!on);try{if(on){const d=document.documentElement;d.requestFullscreen&&!document.fullscreenElement&&d.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}}
+addEventListener('popstate',()=>{if(!$('#qfs'))qFull(0)});
+function qImgErr(el,p){const L=qImgSrcs(p),i=+el.dataset.i+1;if(i<L.length){el.dataset.i=i;el.src=L[i];return}el.remove();const b=$('#qbox');if(b)b.innerHTML=`<p style="text-align:center;padding:20px 0">⚠️ تعذّر تحميل صورة الصفحة.</p><button class=big onclick="qFull(0);qPage(${p})">🕌 اعرض الصفحة نصًّا</button><button class=big style="background:#5b6b8c" onclick="qImg(${p})">🔄 إعادة المحاولة</button>`}
