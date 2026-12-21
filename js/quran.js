@@ -19,14 +19,14 @@ w.style.zIndex=90;w.onclick=e=>{if(e.target==w)w.remove()};document.body.appendC
 const qRecName=()=>{const r=(QRECS||QREC0).find(x=>x[0]==qRec());return r?r[1]:'مشاري العفاسي'};
 // ----- الفهرس -----
 function quran(){clr();qStop();qFont();qRecs();const bm=S.qbm,f=(S.qf||'').trim(),md=S.qmd||'s';
-shell('📗 المصحف الكريم',`${bm?`<button class=qbm onclick="${bm.m=='p'?`qPage(${bm.p})`:`qRead(${bm.s},${bm.a})`}"><i>📌</i><span><b>متابعة القراءة</b><small>${bm.m=='p'?'صفحة '+bm.p:'سورة '+QSUR[bm.s-1][0]+' • الآية '+bm.a}</small></span><em>←</em></button>`:''}
-<div class=seg><button class="${md=='s'?'on':''}" onclick="S.qmd='s';save();quran()">📜 بالسورة</button><button class="${md=='p'?'on':''}" onclick="S.qmd='p';save();quran()">🕌 صفحات مصحف المدينة</button></div>
-${md=='p'?`<div class=card style="text-align:center"><p class=sm style="margin:0 0 6px">604 صفحة بترتيب صفحات مصحف المدينة النبوية • اسحب يمينًا ويسارًا للتقليب</p><div class=tqr><input id=qpg class=nm inputmode=numeric dir=ltr placeholder="رقم الصفحة 1–604" value="${bm&&bm.m=='p'?bm.p:''}"><button class=big style="margin:0;background:#2d6a3e" onclick="const v=+($('#qpg').value||'').replace(/\\D/g,'');if(v>=1&&v<=604)qPage(v);else toast('اكتب رقمًا من 1 إلى 604')">افتح الصفحة</button></div></div>`:''}
+shell('📗 المصحف الكريم',`${bm?`<button class=qbm onclick="${bm.m=='i'?`qImg(${bm.p})`:bm.m=='p'?`qPage(${bm.p})`:`qRead(${bm.s},${bm.a})`}"><i>📌</i><span><b>متابعة القراءة</b><small>${bm.m=='p'||bm.m=='i'?'صفحة '+bm.p:'سورة '+QSUR[bm.s-1][0]+' • الآية '+bm.a}</small></span><em>←</em></button>`:''}
+<div class=seg><button class="${md=='s'?'on':''}" onclick="S.qmd='s';save();quran()">📜 بالسورة</button><button class="${md=='p'?'on':''}" onclick="S.qmd='p';save();quran()">🕌 صفحات (نص)</button><button class="${md=='i'?'on':''}" onclick="S.qmd='i';save();quran()">🖼️ صور المصحف</button></div>
+${md!='s'?`<div class=card style="text-align:center"><p class=sm style="margin:0 0 6px">${md=='i'?'صفحات مصحف المدينة النبوية كما هي مطبوعة (صور)':'604 صفحة بترتيب صفحات مصحف المدينة النبوية'} • اسحب يمينًا ويسارًا للتقليب</p><div class=tqr><input id=qpg class=nm inputmode=numeric dir=ltr placeholder="رقم الصفحة 1–604" value="${bm&&bm.p?bm.p:''}"><button class=big style="margin:0;background:#2d6a3e" onclick="const v=+($('#qpg').value||'').replace(/\\D/g,'');if(v>=1&&v<=604)(S.qmd=='i'?qImg:qPage)(v);else toast('اكتب رقمًا من 1 إلى 604')">افتح الصفحة</button></div></div>`:''}
 <input class=nm id=qsr placeholder="🔍 ابحث عن سورة…" value="${esc(f)}" oninput="S.qf=this.value;qList()">
 <div class=qjz>${QJUZ.map((n,i)=>`<button onclick="qJuz(${i+1})">${i+1}</button>`).join('')}</div><p class=sm style="margin:2px 0 8px;text-align:center">👆 الأجزاء — أو اختر سورة</p><div id=qls class=qls></div>`);qList()}
 function qList(){const L=$('#qls');if(!L)return;const f=(S.qf||'').trim();L.innerHTML=QSUR.map(([n,a],i)=>(!f||n.includes(f)||String(i+1)==f)?`<button onclick="qOpen(${i+1})"><em>${i+1}</em><b>${n}</b><small>${a} آية</small></button>`:'').join('')}
 const QJS=[[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],[7,88],[8,41],[9,93],[11,6],[12,53],[15,1],[17,1],[18,75],[21,1],[23,1],[25,21],[27,56],[29,46],[33,31],[36,28],[39,32],[41,47],[46,1],[51,31],[58,1],[67,1],[78,1]];
-async function qOpen(s,a=1){if((S.qmd||'s')=='p'){try{const j=await qJ(`ayah/${s}:${a}`);return qPage(j.data.page,s,a)}catch(e){return toast('⚠️ تحتاج اتصالًا بالإنترنت')}}qRead(s,a)}
+async function qOpen(s,a=1){const md=S.qmd||'s';if(md!='s'){try{const j=await qJ(`ayah/${s}:${a}`);return md=='i'?qImg(j.data.page):qPage(j.data.page,s,a)}catch(e){return toast('⚠️ تحتاج اتصالًا بالإنترنت')}}qRead(s,a)}
 function qJuz(j){const[s,a]=QJS[j-1];qOpen(s,a)}
 // ----- العرض -----
 function qShell(title){clr();qStop();qFont();qRecs();shell(title,`<div id=qbox class=qbox><p class=sm style="text-align:center;padding:30px 0">⏳ جارٍ التحميل…</p></div>`)}
@@ -52,7 +52,7 @@ function qTap(i){const q=QR;if(!q)return;if(!q.sel||q.sel[1]!=q.sel[0])q.sel=[i,
 function qMark(){const q=QR;if(!q)return;document.querySelectorAll('.qa').forEach(e=>{const i=+e.id.slice(2);e.classList.toggle('sel',!!q.sel&&i>=q.sel[0]&&i<=q.sel[1]);e.classList.toggle('pl',q.pl==i)})}
 function qRange(){const q=QR,s=q.sel||[0,q.ay.length-1],A=q.ay[s[0]],B=q.ay[s[1]],pre=q.mode=='p'?QSUR[A.s-1][0]+' ':'';return{s,txt:!q.sel?(q.mode=='p'?'الصفحة كاملة':'السورة كاملة'):s[0]==s[1]?`${pre}الآية ${A.a}`:A.s==B.s?`${pre}من الآية ${A.a} إلى ${B.a}`:`من ${QSUR[A.s-1][0]} ${A.a} إلى ${QSUR[B.s-1][0]} ${B.a}`}}
 function qBar(){const q=QR,b=$('#qbar');if(!b||!q)return;const r=qRange();
-b.innerHTML=`<div class=qbt><b>${r.txt}</b>${q.sel?'<button onclick="QR.sel=null;qMark();qBar()">✕</button>':'<small>اضغط آية للتحديد، ثم أخرى لمدى</small>'}</div>
+b.innerHTML=`<div class=qbt><b>${r.txt}</b>${q.sel?'<button onclick="QR.sel=null;qMark();qBar()">✕</button>':(q.img?'<small>استمع للصفحة أو سجّلها في متابعتك</small>':'<small>اضغط آية للتحديد، ثم أخرى لمدى</small>')}</div>
 <div class=qbb>${q.pl>=0?'<button class=qp onclick=qStop()>⏹️ إيقاف</button>':`<button class=qp onclick="qPlay()">▶️ استمع</button>`}<button class=qrb onclick=qRecPick() title="القارئ">🎙️</button>${trkOn()?TKQK.map(([k,e,n2,c])=>`<button style="--c:${c}" onclick="qLog('${k}')">${e} ${n2.split(' ')[0]}</button>`).join(''):''}</div><small class=qrn>🎙️ القارئ: ${esc(qRecName())} — اضغط 🎙️ للتغيير</small>`}
 function qLog(k){const q=QR,{s}=qRange(),d=tkGet(tkDay(0),1);d.q=d.q||[];let i=s[0],n=0;while(i<=s[1]){const x=q.ay[i];let e=i;while(e+1<=s[1]&&q.ay[e+1].s==x.s)e++;d.q.push({k,s:x.s-1,a:x.a,b:q.ay[e].a});n+=q.ay[e].a-x.a+1;i=e+1}
 save();const K=TKQK.find(t=>t[0]==k);kSfx&&kSfx('win');toast(`✅ سُجّل في متابعتك: ${K[2]} — ${n} آية`)}
@@ -65,3 +65,16 @@ qMark();qBar();const e=$('#qa'+q.pl);if(e)e.scrollIntoView({block:'center',behav
 const au=q.au=new Audio(q.aud[q.pl]);au.onended=()=>qNext();au.onerror=()=>{toast('⚠️ تعذّر تشغيل التلاوة');qStop()};au.play().catch(()=>qStop());
 const x=q.ay[q.pl];S.qbm=q.mode=='p'?{m:'p',p:q.n}:{m:'s',s:x.s,a:x.a};save()}
 function qStop(){const q=QR;if(q&&q.au){try{q.au.pause()}catch(e){}q.au=null}if(q&&q.pl>=0){q.pl=-1;qMark();qBar()}}
+
+// ----- 🖼️ صور صفحات مصحف المدينة كما هي مطبوعة (مع بدائل إن تعذّر مصدر) -----
+const QIMG={k:['مجمع الملك فهد',n=>[`https://raw.githubusercontent.com/abarizqon/quran-pages-images/main/kfgqpc/hafs-wasat/${n}.jpg`]],
+h:['مصحف المدينة HD',n=>{const p=String(n).padStart(3,'0');return[`https://raw.githubusercontent.com/abarizqon/quran-pages-images/main/madani-hd/page${p}.png`,`https://raw.githubusercontent.com/GovarJabbar/Quran-PNG/master/${p}.png`]}]};
+const qImgSrcs=n=>{const a=S.qis||'k',b=a=='k'?'h':'k';return[...QIMG[a][1](n),...QIMG[b][1](n)]};
+async function qImg(p){p=Math.max(1,Math.min(604,+p));clr();qStop();qRecs();const L=qImgSrcs(p);
+shell('🖼️ صفحة '+p,`<div class=qibar><div class=seg>${Object.entries(QIMG).map(([k,v])=>`<button class="${(S.qis||'k')==k?'on':''}" onclick="S.qis='${k}';save();qImg(${p})">${v[0]}</button>`).join('')}</div></div>
+<div id=qbox class="qbox qimgbox"><img id=qimg alt="صفحة ${p}" src="${L[0]}" data-i=0 onerror="qImgErr(this,${p})" onload="this.classList.add('ok')"><p class=qimgl>⏳ جارٍ تحميل الصفحة…</p></div>
+<div class=qnav><button ${p>1?'':'disabled'} onclick="qImg(${p-1})">→ السابقة</button><button onclick="quran()">📗 الفهرس</button><button ${p<604?'':'disabled'} onclick="qImg(${p+1})">التالية ←</button></div><div id=qbar class=qbar></div>`);
+qSwipe($('#qbox'),d=>qImg(p+d));S.qbm={m:'i',p};save();
+if(p<604){const im=new Image();im.src=qImgSrcs(p+1)[0]}
+QR={mode:'p',img:1,n:p,sel:null,pl:-1,ay:[]};try{const j=await qJ(`page/${p}/quran-uthmani`);if(QR&&QR.n==p&&$('#qimg'))QR.ay=j.data.ayahs.map(x=>({s:x.surah.number,a:x.numberInSurah,t:'',j:x.juz,p}));qBar()}catch(e){}}
+function qImgErr(el,p){const L=qImgSrcs(p),i=+el.dataset.i+1;if(i<L.length){el.dataset.i=i;el.src=L[i];return}el.remove();const b=$('#qbox');if(b)b.innerHTML=`<p style="text-align:center;padding:20px 0">⚠️ تعذّر تحميل صورة الصفحة.</p><button class=big onclick="qPage(${p})">🕌 اعرض الصفحة نصًّا</button><button class=big style="background:#5b6b8c" onclick="qImg(${p})">🔄 إعادة المحاولة</button>`}
