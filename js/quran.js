@@ -53,12 +53,22 @@ function qMark(){const q=QR;if(!q)return;document.querySelectorAll('.qa').forEac
 function qRange(){const q=QR,s=q.sel||[0,q.ay.length-1],A=q.ay[s[0]],B=q.ay[s[1]],pre=q.mode=='p'?QSUR[A.s-1][0]+' ':'';return{s,txt:!q.sel?(q.mode=='p'?'الصفحة كاملة':'السورة كاملة'):s[0]==s[1]?`${pre}الآية ${A.a}`:A.s==B.s?`${pre}من الآية ${A.a} إلى ${B.a}`:`من ${QSUR[A.s-1][0]} ${A.a} إلى ${QSUR[B.s-1][0]} ${B.a}`}}
 function qBar(){const q=QR,b=$('#qbar');if(!b||!q)return;const r=qRange();
 b.innerHTML=`<div class=qbt><b>${r.txt}</b>${q.sel?'<button onclick="QR.sel=null;qMark();qBar()">✕</button>':(q.img?'<small>استمع للصفحة، أو سجّلها من «📝 تسجيل»</small>':'<small>اضغط آية للتحديد، ثم أخرى لمدى</small>')}</div>
-<div class=qbb>${q.ld?'<button class=qp onclick=qStop()>⏳ تحميل… ⏹️</button>':q.pl>=0?'<button class=qp onclick=qStop()>⏹️ إيقاف</button>':`<button class=qp onclick="qPlay()">▶️ استمع</button>`}<button class=qrb onclick=qRecPick() title="القارئ">🎙️</button><button class=qrb onclick="qSpeed()" title="سرعة التلاوة">${(S.qsp||1)<1?'🐢':(S.qsp||1)>1?'🐇':'⏩'} ${S.qsp||1}×</button>${trkOn()?`<button class="qlgb ${q.lg?'on':''}" onclick="QR.lg=!QR.lg;qBar()">📝 تسجيل</button>`:''}</div>${trkOn()&&q.lg?`<div class=qlg><small>سجّل ${q.sel?'الآيات المحددة':'الصفحة'} في متابعتك:</small><div>${TKQK.map(([k,e,n2,c])=>`<button style="--c:${c}" onclick="qLog('${k}');QR.lg=0;qBar()">${e} ${n2.split(' ')[0]}</button>`).join('')}</div></div>`:''}<small class=qrn>🎙️ القارئ: ${esc(qRecName())} — اضغط 🎙️ للتغيير • السرعة: ${qSpName()}</small>`}
+<div class=qbb>${q.ld?'<button class=qp onclick=qStop()>⏳ تحميل… ⏹️</button>':q.pl>=0?'<button class=qp onclick=qStop()>⏹️ إيقاف</button>':`<button class=qp onclick="qPlay()">▶️ استمع</button>`}<button class=qrb onclick=qRecPick() title="القارئ">🎙️</button><button class=qrb onclick="qSpeed()" title="سرعة التلاوة">${(S.qsp||1)<1?'🐢':(S.qsp||1)>1?'🐇':'⏩'} ${S.qsp||1}×</button><button class="qrb ${q.rp?'on':''} ${qRepOn()?'qrpon':''}" onclick="QR.rp=!QR.rp;QR.lg=0;qBar()" title="التكرار">🔁${qRepOn()?' ✓':''}</button>${trkOn()?`<button class="qlgb ${q.lg?'on':''}" onclick="QR.lg=!QR.lg;QR.rp=0;qBar()">📝 تسجيل</button>`:''}</div>${q.pl>=0&&qRepOn()?`<small class=qrpst>🔁 الآية ${q.ay[q.pl]?q.ay[q.pl].a:''} — مرة ${q.ac||1} من ${S.qra||1}${(S.qrr??1)!==1?` • الجولة ${q.rl||1} من ${(S.qrr??1)||'∞'}`:''}</small>`:''}${q.rp?qRepPanel():''}${trkOn()&&q.lg?`<div class=qlg><small>سجّل ${q.sel?'الآيات المحددة':'الصفحة'} في متابعتك:</small><div>${TKQK.map(([k,e,n2,c])=>`<button style="--c:${c}" onclick="qLog('${k}');QR.lg=0;qBar()">${e} ${n2.split(' ')[0]}</button>`).join('')}</div></div>`:''}<small class=qrn>🎙️ القارئ: ${esc(qRecName())} — اضغط 🎙️ للتغيير • السرعة: ${qSpName()}</small>`}
+function qRepPanel(){const q=QR,n=q.ay.length,o=(v)=>q.ay.map((x,i)=>`<option value=${i} ${i==v?'selected':''}>${q.mode=='s'?'':QSUR[x.s-1][0]+' '}${x.a}</option>`).join(''),sl=q.sel||[0,n-1];
+return `<div class="qlg qrp"><small>🎯 المقطع: ${q.sel?'':'(كله) '}من الآية <select onchange="qRepSel(0,+this.value)">${o(sl[0])}</select> إلى <select onchange="qRepSel(1,+this.value)">${o(sl[1])}</select>${q.sel?` <button class=qrx onclick="QR.sel=null;qMark();qBar()">الكل</button>`:''}</small>
+<small>🔂 تكرار كل آية:</small><div>${QRA.map(v=>`<button class="${(S.qra||1)==v?'on':''}" onclick="qRepSet('qra',${v})">${v}×</button>`).join('')}</div>
+<small>🔁 تكرار المقطع كله:</small><div>${QRR.map(v=>`<button class="${(S.qrr??1)==v?'on':''}" onclick="qRepSet('qrr',${v})">${v?v+'×':'∞'}</button>`).join('')}</div></div>`}
+function qRepSel(k,v){const q=QR,n=q.ay.length;let a=q.sel?[...q.sel]:[0,n-1];a[k]=v;if(a[0]>a[1])a[1-k]=v;q.sel=(a[0]==0&&a[1]==n-1)?null:a;qMark();qBar()}
 function qLog(k){const q=QR,{s}=qRange(),d=tkGet(tkDay(0),1);d.q=d.q||[];let i=s[0],n=0;while(i<=s[1]){const x=q.ay[i];let e=i;while(e+1<=s[1]&&q.ay[e+1].s==x.s)e++;d.q.push({k,s:x.s-1,a:x.a,b:q.ay[e].a});n+=q.ay[e].a-x.a+1;i=e+1}
 save();const K=TKQK.find(t=>t[0]==k);kSfx&&kSfx('win');toast(`✅ سُجّل في متابعتك: ${K[2]} — ${n} آية`)}
 // ----- التلاوة -----
 // مشغّل واحد فقط للتلاوة: أي تشغيل جديد أو تقليب أو خروج يوقف السابق، ورقم الجلسة QTOK يُلغي أي تحميل قديم متأخر
-const QAU=new Audio();let QTOK=0;
+const QAU=new Audio();
+// التكرار: S.qra تكرار كل آية، S.qrr تكرار المقطع كله (0 = بلا توقف)
+const QRA=[1,2,3,5,10],QRR=[1,2,3,5,0];
+function qRepSet(k,v){S[k]=v;save();qBar()}
+const qRepOn=()=>(S.qra||1)>1||(S.qrr??1)!==1;
+let QTOK=0;
 // سرعة التلاوة: تُحفظ في S.qsp وتُطبَّق فورًا دون تغيير طبقة صوت القارئ
 const QSP=[0.75,1,1.25,1.5];
 function qRate(){const r=S.qsp||1;try{QAU.preservesPitch=true;QAU.defaultPlaybackRate=r;QAU.playbackRate=r}catch(e){}}
@@ -67,10 +77,10 @@ const qSpName=()=>({0.75:'أبطأ',1:'عادية',1.25:'أسرع',1.5:'سريع
 function qKill(){QTOK++;try{QAU.onended=QAU.onerror=null;QAU.pause();QAU.removeAttribute('src');QAU.load()}catch(e){}}
 async function qPlay(){const q=QR;if(!q||q.ld)return;if(!q.ay||!q.ay.length)return toast('⏳ لحظة… الصفحة ما زالت تُحمَّل');qStop();const t=QTOK;const{s}=qRange();q.end=s[1];const rec=qRec();q.ld=1;qBar();
 try{toast('⏳ تحميل التلاوة…');const j=await qJ(q.mode=='p'?`page/${q.n}/${rec}`:`surah/${q.n}/${rec}`);if(QR!==q||t!==QTOK){q.ld=0;return}q.aud=j.data.ayahs.map(x=>x.audio)}catch(e){q.ld=0;qBar();return toast('⚠️ تعذّر تحميل التلاوة — تحقق من الإنترنت')}
-q.ld=0;q.pl=s[0]-1;qNext(t)}
-function qNext(t){const q=QR;if(t!==QTOK)return;if(!q||!$('#qbox'))return qStop();q.pl++;if(q.pl>q.end||!q.aud||!q.aud[q.pl]){q.pl=-1;qMark();qBar();return}
+q.ld=0;q.st=s[0];q.rl=1;q.pl=s[0]-1;qNext(t)}
+function qNext(t){const q=QR;if(t!==QTOK)return;if(!q||!$('#qbox'))return qStop();q.pl++;if(q.pl>q.end&&q.aud&&((S.qrr??1)===0||q.rl<(S.qrr??1))){q.rl++;q.pl=q.st}if(q.pl>q.end||!q.aud||!q.aud[q.pl]){q.pl=-1;qMark();qBar();return}q.ac=1;
 qMark();qBar();const e=$('#qa'+q.pl);if(e)e.scrollIntoView({block:'center',behavior:'smooth'});
-QAU.onended=()=>qNext(t);QAU.onerror=()=>{if(t!==QTOK)return;toast('⚠️ تعذّر تشغيل التلاوة');qStop()};QAU.src=q.aud[q.pl];qRate();QAU.play().catch(()=>{if(t===QTOK)qStop()});
+QAU.onended=()=>{if(t!==QTOK)return;if(q.ac<(S.qra||1)){q.ac++;qBar();QAU.currentTime=0;QAU.play().catch(()=>{})}else qNext(t)};QAU.onerror=()=>{if(t!==QTOK)return;toast('⚠️ تعذّر تشغيل التلاوة');qStop()};QAU.src=q.aud[q.pl];qRate();QAU.play().catch(()=>{if(t===QTOK)qStop()});
 const x=q.ay[q.pl];S.qbm=q.img?{m:'i',p:q.n}:q.mode=='p'?{m:'p',p:q.n}:{m:'s',s:x.s,a:x.a};save()}
 function qStop(){qKill();const q=QR;if(q){q.ld=0;if(q.pl>=0){q.pl=-1;qMark();qBar()}}}
 

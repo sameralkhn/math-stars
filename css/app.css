@@ -715,3 +715,7 @@ body.qfson{overflow:hidden}.qfs{position:fixed;inset:0;z-index:75;background:#fd
 .qfs .qfimg{padding:40px 0 34px!important}
 
 .qbb .qrb{white-space:nowrap;font-size:13px}
+
+.qrp small{margin:6px 0 4px}.qrp select{padding:3px 4px;border-radius:8px;border:1px solid #c9d3ea;font-weight:700}.qrp button{background:#e3e9f7;color:#223;flex:1}.qrp button.on{background:#3b6fd8;color:#fff}.qrp .qrx{flex:none;padding:3px 8px;border-radius:8px;border:0}
+.qrb.qrpon{background:#ffe9b0}.qrpst{display:block;margin-top:6px;font-weight:800;color:#7a4b00;text-align:center}
+.qfs.ui .qfhd{opacity:0}
