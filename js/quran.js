@@ -1,36 +1,67 @@
-// ===== نجوم الضرب — js/quran.js: 📗 المصحف الكريم (قراءة وتلاوة مشاري العفاسي، وتسجيل في المتابعة) =====
-// النص الرسمي (الرسم العثماني) والصوت يُجلبان من api.alquran.cloud عند أول فتح لكل سورة، ثم يُحفظان في الجهاز للقراءة دون إنترنت.
-const QAPI='https://api.alquran.cloud/v1/surah/';
-let QR=null; // {n,ay:[{t,a,au,j,p}],sel:[a,b],pl:index,au:Audio}
-async function qGet(n){const url=QAPI+n+'/editions/quran-uthmani,ar.alafasy';let c=null;try{c=await caches.open('quran-v1');const m=await c.match(url);if(m)return m.json()}catch(e){}
+// ===== نجوم الضرب — js/quran.js: 📗 المصحف الكريم (بالسورة أو بصفحات مصحف المدينة، واختيار القارئ، والتسجيل في المتابعة) =====
+// النص (الرسم العثماني) والتلاوات من api.alquran.cloud — تُحفظ في الجهاز بعد أول فتح للقراءة دون إنترنت.
+const QAPI='https://api.alquran.cloud/v1/';
+let QR=null; // {mode:'s'|'p', n:سورة أو صفحة, ay:[{s,a,t,j,p}], sel:[i,j], pl:i, au}
+async function qJ(path){const url=QAPI+path;let c=null;try{c=await caches.open('quran-v1');const m=await c.match(url);if(m)return m.json()}catch(e){}
 const r=await fetch(url);if(!r.ok)throw new Error('net');const j=await r.json();if(j.code!=200)throw new Error('api');try{c&&await c.put(url,new Response(JSON.stringify(j),{headers:{'content-type':'application/json'}}))}catch(e){}return j}
 function qFont(){if($('#qfont'))return;const l=document.createElement('link');l.id='qfont';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Amiri+Quran&display=swap';document.head.appendChild(l)}
-function quran(){clr();qStop();qFont();const bm=S.qbm,f=(S.qf||'').trim();
-shell('📗 المصحف الكريم',`${bm?`<button class=qbm onclick="qRead(${bm.s},${bm.a})"><i>📌</i><span><b>متابعة القراءة</b><small>سورة ${QSUR[bm.s-1][0]} • الآية ${bm.a}</small></span><em>←</em></button>`:''}
+const qAr=v=>String(v).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const qBsm=(s,a,t)=>a==1&&s!=1&&s!=9&&t.startsWith('بِسْمِ')?t.split(' ').slice(4).join(' '):t;
+// ----- القرّاء -----
+const QREC0=[['ar.alafasy','مشاري العفاسي','Alafasy']];
+let QRECS=null;
+async function qRecs(){if(QRECS)return QRECS;try{const j=await qJ('edition?format=audio&language=ar');QRECS=j.data.filter(e=>e.format=='audio'&&e.type=='versebyverse').map(e=>[e.identifier,e.name,e.englishName]);if(!QRECS.length)QRECS=QREC0}catch(e){return QREC0}
+const fav=/akhdar|husary|basit|alafasy|minshawi|sudais|shuraim|maher|ajamy|ghamadi/i;QRECS.sort((a,b)=>(fav.test(b[2]||'')-fav.test(a[2]||'')));return QRECS}
+const qRec=()=>S.qrc||'ar.alafasy';
+async function qRecPick(){const L=await qRecs(),w=document.createElement('div');w.className='ksheetw';const star=/akhdar|husary|basit/i;
+w.innerHTML=`<div class=ksheet style="padding:14px;max-height:80vh;overflow:auto"><h3 style="margin:0 0 8px;text-align:center">🎙️ اختر القارئ</h3><div class=qrl>${L.map(([id,n,en])=>`<button class="${qRec()==id?'on':''}" onclick="S.qrc='${id}';save();this.closest('.ksheetw').remove();qStop();qBar();toast('🎙️ ${esc(n)}')">${star.test(en||'')?'⭐ ':''}${esc(n)}<small dir=ltr>${esc(en||'')}</small></button>`).join('')}</div><button class=big style="background:#5b6b8c" onclick="this.closest('.ksheetw').remove()">إغلاق</button></div>`;
+w.style.zIndex=90;w.onclick=e=>{if(e.target==w)w.remove()};document.body.appendChild(w);requestAnimationFrame(()=>w.classList.add('show'))}
+const qRecName=()=>{const r=(QRECS||QREC0).find(x=>x[0]==qRec());return r?r[1]:'مشاري العفاسي'};
+// ----- الفهرس -----
+function quran(){clr();qStop();qFont();qRecs();const bm=S.qbm,f=(S.qf||'').trim(),md=S.qmd||'s';
+shell('📗 المصحف الكريم',`${bm?`<button class=qbm onclick="${bm.m=='p'?`qPage(${bm.p})`:`qRead(${bm.s},${bm.a})`}"><i>📌</i><span><b>متابعة القراءة</b><small>${bm.m=='p'?'صفحة '+bm.p:'سورة '+QSUR[bm.s-1][0]+' • الآية '+bm.a}</small></span><em>←</em></button>`:''}
+<div class=seg><button class="${md=='s'?'on':''}" onclick="S.qmd='s';save();quran()">📜 بالسورة</button><button class="${md=='p'?'on':''}" onclick="S.qmd='p';save();quran()">🕌 صفحات مصحف المدينة</button></div>
+${md=='p'?`<div class=card style="text-align:center"><p class=sm style="margin:0 0 6px">604 صفحة بترتيب صفحات مصحف المدينة النبوية • اسحب يمينًا ويسارًا للتقليب</p><div class=tqr><input id=qpg class=nm inputmode=numeric dir=ltr placeholder="رقم الصفحة 1–604" value="${bm&&bm.m=='p'?bm.p:''}"><button class=big style="margin:0;background:#2d6a3e" onclick="const v=+($('#qpg').value||'').replace(/\\D/g,'');if(v>=1&&v<=604)qPage(v);else toast('اكتب رقمًا من 1 إلى 604')">افتح الصفحة</button></div></div>`:''}
 <input class=nm id=qsr placeholder="🔍 ابحث عن سورة…" value="${esc(f)}" oninput="S.qf=this.value;qList()">
 <div class=qjz>${QJUZ.map((n,i)=>`<button onclick="qJuz(${i+1})">${i+1}</button>`).join('')}</div><p class=sm style="margin:2px 0 8px;text-align:center">👆 الأجزاء — أو اختر سورة</p><div id=qls class=qls></div>`);qList()}
-function qList(){const L=$('#qls');if(!L)return;const f=(S.qf||'').trim();L.innerHTML=QSUR.map(([n,a],i)=>(!f||n.includes(f)||String(i+1)==f)?`<button onclick="qRead(${i+1})"><em>${i+1}</em><b>${n}</b><small>${a} آية</small></button>`:'').join('')}
-// أول سورة في كل جزء (بداية الجزء) — سورة:آية
+function qList(){const L=$('#qls');if(!L)return;const f=(S.qf||'').trim();L.innerHTML=QSUR.map(([n,a],i)=>(!f||n.includes(f)||String(i+1)==f)?`<button onclick="qOpen(${i+1})"><em>${i+1}</em><b>${n}</b><small>${a} آية</small></button>`:'').join('')}
 const QJS=[[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],[7,88],[8,41],[9,93],[11,6],[12,53],[15,1],[17,1],[18,75],[21,1],[23,1],[25,21],[27,56],[29,46],[33,31],[36,28],[39,32],[41,47],[46,1],[51,31],[58,1],[67,1],[78,1]];
-function qJuz(j){const[s,a]=QJS[j-1];qRead(s,a)}
-async function qRead(n,a0){clr();qStop();qFont();n=+n;shell('📗 سورة '+QSUR[n-1][0],`<div id=qbox class=qbox><p class=sm style="text-align:center;padding:30px 0">⏳ جارٍ تحميل السورة…</p></div>`);
-let j;try{j=await qGet(n)}catch(e){const b=$('#qbox');if(b)b.innerHTML=`<p style="text-align:center;padding:20px 0">⚠️ تعذّر تحميل السورة — تحتاج اتصالًا بالإنترنت أول مرة فقط.</p><button class=big onclick="qRead(${n},${a0||1})">🔄 إعادة المحاولة</button>`;return}
-if(!$('#qbox'))return;const T=j.data[0].ayahs,A=j.data[1].ayahs;
-QR={n,sel:null,pl:-1,au:null,ay:T.map((x,i)=>{let t=x.text;if(i==0&&n!=1&&n!=9&&t.startsWith('بِسْمِ'))t=t.split(' ').slice(4).join(' ');return{t,a:x.numberInSurah,au:A[i]&&A[i].audio,j:x.juz,p:x.page}})};
-const ar=v=>String(v).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+async function qOpen(s,a=1){if((S.qmd||'s')=='p'){try{const j=await qJ(`ayah/${s}:${a}`);return qPage(j.data.page,s,a)}catch(e){return toast('⚠️ تحتاج اتصالًا بالإنترنت')}}qRead(s,a)}
+function qJuz(j){const[s,a]=QJS[j-1];qOpen(s,a)}
+// ----- العرض -----
+function qShell(title){clr();qStop();qFont();qRecs();shell(title,`<div id=qbox class=qbox><p class=sm style="text-align:center;padding:30px 0">⏳ جارٍ التحميل…</p></div>`)}
+function qErr(retry){const b=$('#qbox');if(b)b.innerHTML=`<p style="text-align:center;padding:20px 0">⚠️ تعذّر التحميل — تحتاج اتصالًا بالإنترنت أول مرة فقط.</p><button class=big onclick="${retry}">🔄 إعادة المحاولة</button>`}
+const qSpan=(x,i)=>`<span class=qa id=qa${i} onclick="qTap(${i})">${x.t} <i>﴿${qAr(x.a)}﴾</i></span>`;
+const qHead=s=>`<div class=qsh>سورة ${QSUR[s-1][0]}</div>${s!=1&&s!=9?'<p class=qbs>بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>':''}`;
+async function qRead(n,a0){n=+n;qShell('📗 سورة '+QSUR[n-1][0]);let j;try{j=await qJ(`surah/${n}/quran-uthmani`)}catch(e){return qErr(`qRead(${n},${a0||1})`)}if(!$('#qbox'))return;
+QR={mode:'s',n,sel:null,pl:-1,ay:j.data.ayahs.map(x=>({s:n,a:x.numberInSurah,t:qBsm(n,x.numberInSurah,x.text),j:x.juz,p:x.page}))};
+const G=[];QR.ay.forEach((x,i)=>{const g=G[G.length-1];if(g&&g.p==x.p)g.L.push(i);else G.push({p:x.p,L:[i]})});
 $('#qbox').innerHTML=`<div class=qhd><b>سورة ${QSUR[n-1][0]}</b><small>${QR.ay.length} آية • الجزء ${QR.ay[0].j} • صفحة ${QR.ay[0].p}</small></div>${n!=1&&n!=9?'<p class=qbs>بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>':''}
-<div class=qtx>${QR.ay.map((x,i)=>`<span class=qa id=qa${x.a} onclick="qTap(${x.a})">${x.t} <i>﴿${ar(x.a)}﴾</i></span>`).join(' ')}</div>
-<div class=qnav>${n>1?`<button onclick="qRead(${n-1})">→ ${QSUR[n-2][0]}</button>`:'<span></span>'}<button onclick="quran()">📗 الفهرس</button>${n<114?`<button onclick="qRead(${n+1})">${QSUR[n][0]} ←</button>`:'<span></span>'}</div>
-<div id=qbar class=qbar></div>`;qBar();
-if(a0&&a0>1){const e=$('#qa'+a0);if(e){e.classList.add('mk');setTimeout(()=>e.scrollIntoView({block:'center'}),100)}}S.qbm={s:n,a:a0||1};save()}
-function qTap(a){const q=QR;if(!q)return;if(!q.sel||q.sel[1]!=q.sel[0])q.sel=[a,a];else q.sel=[Math.min(q.sel[0],a),Math.max(q.sel[0],a)];S.qbm={s:q.n,a};save();qMark();qBar()}
-function qMark(){const q=QR;document.querySelectorAll('.qa').forEach(e=>{const a=+e.id.slice(2);e.classList.toggle('sel',!!q.sel&&a>=q.sel[0]&&a<=q.sel[1]);e.classList.toggle('pl',q.pl>=0&&q.ay[q.pl].a==a)})}
-function qBar(){const q=QR,b=$('#qbar');if(!b||!q)return;const s=q.sel||[1,q.ay.length],all=!q.sel;
-b.innerHTML=`<div class=qbt><b>${all?'السورة كاملة':s[0]==s[1]?'الآية '+s[0]:`من الآية ${s[0]} إلى ${s[1]}`}</b>${q.sel?'<button onclick="QR.sel=null;qMark();qBar()">✕</button>':'<small>اضغط آية للتحديد، ثم آية أخرى لتحديد مدى</small>'}</div>
-<div class=qbb>${q.pl>=0?'<button class=qp onclick=qStop()>⏹️ إيقاف</button>':`<button class=qp onclick="qPlay(${s[0]},${s[1]})">▶️ استمع</button>`}${trkOn()?TKQK.map(([k,e,n2,c])=>`<button style="--c:${c}" onclick="qLog('${k}')">${e} ${n2.split(' ')[0]}</button>`).join(''):''}</div>`}
-function qLog(k){const q=QR,s=q.sel||[1,q.ay.length];const d=tkGet(tkDay(0),1);d.q=d.q||[];d.q.push({k,s:q.n-1,a:s[0],b:s[1]});save();const K=TKQK.find(t=>t[0]==k);kSfx&&kSfx('win');toast(`✅ سُجّل في متابعتك: ${K[2]} — ${QSUR[q.n-1][0]} (${s[1]-s[0]+1} آية)`)}
-function qPlay(a,b){const q=QR;if(!q)return;qStop();q.end=b;q.pl=q.ay.findIndex(x=>x.a==a);qNext(0)}
-function qNext(step){const q=QR;if(!q||!$('#qbox'))return qStop();q.pl+=step;const x=q.ay[q.pl];if(!x||x.a>q.end){q.pl=-1;qMark();qBar();return}
-qMark();qBar();const e=$('#qa'+x.a);if(e)e.scrollIntoView({block:'center',behavior:'smooth'});
-const au=q.au=new Audio(x.au);au.onended=()=>qNext(1);au.onerror=()=>{toast('⚠️ تعذّر تشغيل التلاوة — تحقق من الإنترنت');qStop()};au.play().catch(()=>qStop());S.qbm={s:q.n,a:x.a};save()}
+${G.map(g=>`<div class="qpg qpg${g.p%2}"><div class=qtx>${g.L.map(i=>qSpan(QR.ay[i],i)).join(' ')}</div><div class=qpn>${qAr(g.p)}</div></div>`).join('')}
+<div class=qnav>${n>1?`<button onclick="qRead(${n-1})">→ ${QSUR[n-2][0]}</button>`:'<span></span>'}<button onclick="quran()">📗 الفهرس</button>${n<114?`<button onclick="qRead(${n+1})">${QSUR[n][0]} ←</button>`:'<span></span>'}</div><div id=qbar class=qbar></div>`;qBar();
+const i0=QR.ay.findIndex(x=>x.a==(a0||1));if(a0>1&&i0>=0){const e=$('#qa'+i0);if(e){e.classList.add('mk');setTimeout(()=>e.scrollIntoView({block:'center'}),100)}}S.qbm={m:'s',s:n,a:a0||1};save()}
+async function qPage(p,s0,a0){p=Math.max(1,Math.min(604,+p));qShell('🕌 صفحة '+p);let j;try{j=await qJ(`page/${p}/quran-uthmani`)}catch(e){return qErr(`qPage(${p})`)}if(!$('#qbox'))return;
+QR={mode:'p',n:p,sel:null,pl:-1,ay:j.data.ayahs.map(x=>({s:x.surah.number,a:x.numberInSurah,t:qBsm(x.surah.number,x.numberInSurah,x.text),j:x.juz,p}))};
+let h='',open=false;QR.ay.forEach((x,i)=>{if(x.a==1){if(open)h+='</div>';h+=qHead(x.s)+'<div class=qtx>';open=true}else if(!open){h+='<div class=qtx>';open=true}h+=qSpan(x,i)+' '});if(open)h+='</div>';
+const f=QR.ay[0];$('#qbox').innerHTML=`<div class=qmh><span>سورة ${QSUR[f.s-1][0]}</span><span>الجزء ${qAr(f.j)}</span></div><div class="qpg qmd qpg${p%2}" id=qpgbox>${h}<div class=qpn>${qAr(p)}</div></div>
+<div class=qnav><button ${p>1?'':'disabled'} onclick="qPage(${p-1})">→ السابقة</button><button onclick="quran()">📗 الفهرس</button><button ${p<604?'':'disabled'} onclick="qPage(${p+1})">التالية ←</button></div><div id=qbar class=qbar></div>`;qBar();
+qSwipe($('#qpgbox'),d=>qPage(p+d));if(s0){const i0=QR.ay.findIndex(x=>x.s==s0&&x.a==a0);if(i0>0){const e=$('#qa'+i0);if(e){e.classList.add('mk');setTimeout(()=>e.scrollIntoView({block:'center'}),100)}}}S.qbm={m:'p',p};save()}
+function qSwipe(el,fn){if(!el)return;let x0,y0;el.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});el.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5)fn(dx>0?1:-1)},{passive:true})}
+// ----- التحديد والشريط السفلي -----
+function qTap(i){const q=QR;if(!q)return;if(!q.sel||q.sel[1]!=q.sel[0])q.sel=[i,i];else q.sel=[Math.min(q.sel[0],i),Math.max(q.sel[0],i)];const x=q.ay[i];if(q.mode=='s'){S.qbm={m:'s',s:x.s,a:x.a};save()}qMark();qBar()}
+function qMark(){const q=QR;if(!q)return;document.querySelectorAll('.qa').forEach(e=>{const i=+e.id.slice(2);e.classList.toggle('sel',!!q.sel&&i>=q.sel[0]&&i<=q.sel[1]);e.classList.toggle('pl',q.pl==i)})}
+function qRange(){const q=QR,s=q.sel||[0,q.ay.length-1],A=q.ay[s[0]],B=q.ay[s[1]],pre=q.mode=='p'?QSUR[A.s-1][0]+' ':'';return{s,txt:!q.sel?(q.mode=='p'?'الصفحة كاملة':'السورة كاملة'):s[0]==s[1]?`${pre}الآية ${A.a}`:A.s==B.s?`${pre}من الآية ${A.a} إلى ${B.a}`:`من ${QSUR[A.s-1][0]} ${A.a} إلى ${QSUR[B.s-1][0]} ${B.a}`}}
+function qBar(){const q=QR,b=$('#qbar');if(!b||!q)return;const r=qRange();
+b.innerHTML=`<div class=qbt><b>${r.txt}</b>${q.sel?'<button onclick="QR.sel=null;qMark();qBar()">✕</button>':'<small>اضغط آية للتحديد، ثم أخرى لمدى</small>'}</div>
+<div class=qbb>${q.pl>=0?'<button class=qp onclick=qStop()>⏹️ إيقاف</button>':`<button class=qp onclick="qPlay()">▶️ استمع</button>`}<button class=qrb onclick=qRecPick() title="القارئ">🎙️</button>${trkOn()?TKQK.map(([k,e,n2,c])=>`<button style="--c:${c}" onclick="qLog('${k}')">${e} ${n2.split(' ')[0]}</button>`).join(''):''}</div><small class=qrn>🎙️ القارئ: ${esc(qRecName())} — اضغط 🎙️ للتغيير</small>`}
+function qLog(k){const q=QR,{s}=qRange(),d=tkGet(tkDay(0),1);d.q=d.q||[];let i=s[0],n=0;while(i<=s[1]){const x=q.ay[i];let e=i;while(e+1<=s[1]&&q.ay[e+1].s==x.s)e++;d.q.push({k,s:x.s-1,a:x.a,b:q.ay[e].a});n+=q.ay[e].a-x.a+1;i=e+1}
+save();const K=TKQK.find(t=>t[0]==k);kSfx&&kSfx('win');toast(`✅ سُجّل في متابعتك: ${K[2]} — ${n} آية`)}
+// ----- التلاوة -----
+async function qPlay(){const q=QR;if(!q)return;qStop();const{s}=qRange();q.end=s[1];const rec=qRec();
+try{toast('⏳ تحميل التلاوة…');const j=await qJ(q.mode=='p'?`page/${q.n}/${rec}`:`surah/${q.n}/${rec}`);if(QR!==q)return;q.aud=j.data.ayahs.map(x=>x.audio)}catch(e){return toast('⚠️ تعذّر تحميل التلاوة — تحقق من الإنترنت')}
+q.pl=s[0]-1;qNext()}
+function qNext(){const q=QR;if(!q||!$('#qbox'))return qStop();q.pl++;if(q.pl>q.end||!q.aud||!q.aud[q.pl]){q.pl=-1;qMark();qBar();return}
+qMark();qBar();const e=$('#qa'+q.pl);if(e)e.scrollIntoView({block:'center',behavior:'smooth'});
+const au=q.au=new Audio(q.aud[q.pl]);au.onended=()=>qNext();au.onerror=()=>{toast('⚠️ تعذّر تشغيل التلاوة');qStop()};au.play().catch(()=>qStop());
+const x=q.ay[q.pl];S.qbm=q.mode=='p'?{m:'p',p:q.n}:{m:'s',s:x.s,a:x.a};save()}
 function qStop(){const q=QR;if(q&&q.au){try{q.au.pause()}catch(e){}q.au=null}if(q&&q.pl>=0){q.pl=-1;qMark();qBar()}}
