@@ -5,7 +5,7 @@ const BLW=520,BLH=480; // أبعاد اللوحة المنطقية
 function ball(){clr();if(BL)BL.on=0;const lv=S.bll||1;BL={lv,on:0,ok:0,e:0,hp:3,goal:[0,8,10,12][lv],keys:{}};
 shell('الكرة النطّاطة 🔴',`<div id=rq class=rq>🔴 المس فقاعة الجواب الصحيح!</div><div class=bwrap><canvas id=blcv width=${BLW} height=${BLH}></canvas><div id=rhud class=rhud></div></div>
 <div class=bpad><button class=bpl onpointerdown="blKey('l',1,event)" onpointerup="blKey('l',0)" onpointerleave="blKey('l',0)" onpointercancel="blKey('l',0)" oncontextmenu="return false">⬅️</button><button class=bpj onpointerdown="blKey('j',1,event)" onpointerup="blKey('j',0)" onpointerleave="blKey('j',0)" onpointercancel="blKey('j',0)" oncontextmenu="return false">⤴️<small>نطّ</small></button><button class=bpr onpointerdown="blKey('r',1,event)" onpointerup="blKey('r',0)" onpointerleave="blKey('r',0)" onpointercancel="blKey('r',0)" oncontextmenu="return false">➡️</button></div>
-<div id=rpan class=card><h2>🔴 الكرة النطّاطة</h2><p>دحرج الكرة بالسهمين وانطّ بالزر الأوسط. الكرة ثقيلة: تسقط بوزنها وترتدّ عن الأرض. عند كل بوابة ⛔ المس <b>فقاعة الجواب الصحيح</b> لتُفتح. احذر الأشواك والحفر والفقاعات الخطأ ❤️</p>${rLv('bll','ball')}<button class=big onclick=blGo()>🔴 ابدأ</button></div>`);
+<div id=rpan class=card><h2>🔴 الكرة النطّاطة</h2><p>دحرج الكرة بالسهمين وانطّ بالزر الأوسط. الكرة ثقيلة: تسقط بوزنها وترتدّ عن الأرض. عند كل بوابة ⛔ قف تحت <b>فقاعة الجواب الصحيح</b> وانطّ إليها لتُفتح البوابة. الحفر والأشواك تُنقص قلبًا ❤️</p>${rLv('bll','ball')}<button class=big onclick=blGo()>🔴 ابدأ</button></div>`);
 blKeys();blBuild();blDraw()}
 function blKey(k,on,ev){if(ev)ev.preventDefault();if(!BL)return;BL.keys[k]=on;if(k=='j'&&on)BL.jq=0.15}
 function blKeys(){const m={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'j',' ':'j',w:'j',a:'l',d:'r'},h=e=>{if(!$('#blcv')){removeEventListener('keydown',h);removeEventListener('keyup',u);return}const k=m[e.key];if(k){e.preventDefault();if(!e.repeat)blKey(k,1)}},u=e=>{const k=m[e.key];if(k)blKey(k,0)};addEventListener('keydown',h);addEventListener('keyup',u)}
@@ -13,8 +13,8 @@ function blKeys(){const m={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'j',' ':'j',w:'j
 function blBuild(){const g=BL,lv=g.lv,P=[],SP=[],Z=[];let x=-200,y=400,zi=0;
 P.push({x,y,w:700,h:BLH-y+200});x+=700;
 for(let i=0;zi<g.goal;i++){const gap=i%3==2?0:60+R(40+lv*25),dy=(R(3)-1)*(30+lv*15);x+=gap;y=Math.max(260,Math.min(420,y+dy));
- const zone=i%3==1,w=zone?560:260+R(200);P.push({x,y,w,h:BLH-y+200});
- if(zone){const zx=x+90,vals=[0,1,2];Z.push({x:zx,y,i:zi++,bub:vals.map(j=>({x:zx+j*120,y:y-95-(j%2)*45,r:34,alive:1})),gate:{x:x+w-50,y:y-260,w:26,h:260},open:0});}
+ const zone=i%3==1,w=zone?640:260+R(200);P.push({x,y,w,h:BLH-y+200});
+ if(zone){const zx=x+90,vals=[0,1,2];Z.push({x:zx,y,i:zi++,bub:vals.map(j=>({x:zx+j*175,y:y-150,r:36,alive:1})),gate:{x:x+w-40,y:y-260,w:26,h:260},open:0});}
  else if(lv>1&&w>320&&R(10)<4+lv){SP.push({x:x+w/2-30,y,w:60})}
  x+=w}
 P.push({x:x+80,y:380,w:600,h:BLH});g.flag={x:x+300,y:380};g.P=P;g.SP=SP;g.Z=Z;g.zi=0;
@@ -40,10 +40,10 @@ for(const p of solids){if(b.x+b.r<p.x||b.x-b.r>p.x+p.w||b.y+b.r<p.y||b.y-b.r>p.y
 for(const s of g.SP)if(b.x>s.x-b.r*.5&&b.x<s.x+s.w+b.r*.5&&b.y+b.r>s.y-22)return blHit('🌵 أشواك!')
 if(b.y>BLH+120)return blHit('🕳️ سقطت في الحفرة!');
 // الفقاعات
-const z=g.Z[g.zi];if(z&&!z.open)for(const q of z.bub){if(!q.alive)continue;if(Math.hypot(b.x-q.x,b.y-(q.y0??q.y))<b.r+q.r){
+const z=g.Z[g.zi];if(z&&!z.open)for(const q of z.bub){if(!q.alive)continue;if(Math.hypot(b.x-q.x,b.y-(q.y0??q.y))<b.r+q.r-(q.v==g.ans?-8:6)){
  if(q.v==g.ans){rec(g.a,g.b,true);g.ok++;z.open=1;q.alive=0;z.bub.forEach(o=>o.alive=0);tone(880,.08,'triangle',.15);tone(1320,.12,'triangle',.12,.08);good&&good();rHud(g);g.zi++;
   if(g.ok>=g.goal){g.done=1}else later(()=>{if(BL===g&&g.on)blQ()},600)}
- else{rec(g.a,g.b,false);q.alive=0;q.bad=1;toast(`❌ ${g.a} × ${g.b} = ${g.ans}`);b.vy=-500;b.vx=-b.vx*.5-120;blHit('❌ جواب خطأ',1)}break}}
+ else{rec(g.a,g.b,false);q.alive=0;q.bad=1;g.e++;oops();vib(80);toast('❌ ليس '+q.v+' — جرّب فقاعة أخرى');b.vy=Math.max(b.vy,150);rHud(g)}break}}
 if(g.done&&b.x>g.flag.x-10){g.on=0;blDraw();return rEnd(g,1,'الكرة النطّاطة','ball')}
 const want=b.x-BLW*.35;g.cam+=(want-g.cam)*Math.min(1,dt*6)}
 function blDraw(){const cv=$('#blcv');if(!cv||!BL)return;const x=cv.getContext('2d'),g=BL,cam=g.cam,b=g.o;
@@ -55,7 +55,7 @@ x.save();x.translate(-cam,0);
 for(const p of g.P){if(p.x+p.w<cam-20||p.x>cam+BLW+20)continue;x.fillStyle='#b4713d';x.fillRect(p.x,p.y,p.w,p.h);x.fillStyle='#9a5d2e';for(let yy=p.y+26;yy<BLH;yy+=30)for(let xx=p.x+((yy/30|0)%2)*20;xx<p.x+p.w;xx+=40)x.fillRect(xx,yy,18,4);x.fillStyle='#3fbf5a';x.fillRect(p.x,p.y,p.w,14);x.fillStyle='#2e9a46';x.fillRect(p.x,p.y+12,p.w,4)}
 for(const s of g.SP){x.fillStyle='#8a94a6';for(let i=0;i<s.w;i+=15){x.beginPath();x.moveTo(s.x+i,s.y);x.lineTo(s.x+i+7.5,s.y-22);x.lineTo(s.x+i+15,s.y);x.fill()}}
 g.Z.forEach((z,zi)=>{if(!z.open){const gt=z.gate;x.fillStyle='#e8579a';x.globalAlpha=.85;x.fillRect(gt.x,gt.y,gt.w,gt.h);x.globalAlpha=1;x.font='28px sans-serif';x.textAlign='center';x.fillText('⛔',gt.x+gt.w/2,gt.y-8)}
- if(zi===g.zi&&!z.open)for(const q of z.bub){if(!q.alive)continue;const fy=q.y+Math.sin(g.t*2.5+q.x)*6;x.fillStyle='#ffffffdd';x.strokeStyle='#2e8bff';x.lineWidth=4;x.beginPath();x.arc(q.x,fy,q.r,0,7);x.fill();x.stroke();x.fillStyle='#fff';x.beginPath();x.arc(q.x-12,fy-12,7,0,7);x.fill();x.fillStyle='#1b2a5c';x.font='bold 26px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(q.v,q.x,fy+1);x.textBaseline='alphabetic';q.y0=fy}});
+ if(zi===g.zi&&!z.open)for(const q of z.bub){if(!q.alive)continue;const fy=q.y+Math.sin(g.t*2.5+q.x)*4;x.fillStyle='#ffffffdd';x.strokeStyle='#2e8bff';x.lineWidth=4;x.beginPath();x.arc(q.x,fy,q.r,0,7);x.fill();x.stroke();x.fillStyle='#fff';x.beginPath();x.arc(q.x-12,fy-12,7,0,7);x.fill();x.fillStyle='#1b2a5c';x.font='bold 26px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(q.v,q.x,fy+1);x.textBaseline='alphabetic';q.y0=fy}});
 // العلم
 const f=g.flag;x.fillStyle='#555';x.fillRect(f.x,f.y-130,6,130);x.fillStyle=g.done?'#ffcf3f':'#ccc';x.beginPath();x.moveTo(f.x+6,f.y-130);x.lineTo(f.x+70,f.y-110);x.lineTo(f.x+6,f.y-90);x.fill();
 // الكرة
