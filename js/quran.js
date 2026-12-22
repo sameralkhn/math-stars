@@ -63,7 +63,9 @@ function qLog(k){const q=QR,{s}=qRange(),d=tkGet(tkDay(0),1);d.q=d.q||[];let i=s
 save();const K=TKQK.find(t=>t[0]==k);kSfx&&kSfx('win');toast(`✅ سُجّل في متابعتك: ${K[2]} — ${n} آية`)}
 // ----- التلاوة -----
 // مشغّل واحد فقط للتلاوة: أي تشغيل جديد أو تقليب أو خروج يوقف السابق، ورقم الجلسة QTOK يُلغي أي تحميل قديم متأخر
-const QAU=new Audio();
+// مشغّلان: واحد يتلو والثاني يحمّل الآية التالية مسبقًا لتتصل التلاوة بلا انقطاع (لا يُشغَّل إلا واحد)
+let QAU=new Audio(),QAN=new Audio();QAN.preload='auto';
+function qPre(u){try{if(u&&QAN.getAttribute('src')!==u){QAN.src=u;QAN.load()}}catch(e){}}
 // التكرار: S.qra تكرار كل آية، S.qrr تكرار المقطع كله (0 = بلا توقف)
 const QRA=[1,2,3,5,10],QRR=[1,2,3,5,0];
 function qRepSet(k,v){S[k]=v;save();qBar()}
@@ -71,16 +73,17 @@ const qRepOn=()=>(S.qra||1)>1||(S.qrr??1)!==1;
 let QTOK=0;
 // سرعة التلاوة: تُحفظ في S.qsp وتُطبَّق فورًا دون تغيير طبقة صوت القارئ
 const QSP=[0.75,1,1.25,1.5];
-function qRate(){const r=S.qsp||1;try{QAU.preservesPitch=true;QAU.defaultPlaybackRate=r;QAU.playbackRate=r}catch(e){}}
+function qRate(){const r=S.qsp||1;for(const a of [QAU,QAN])try{a.preservesPitch=true;a.defaultPlaybackRate=r;a.playbackRate=r}catch(e){}}
 function qSpeed(){const i=QSP.indexOf(S.qsp||1);S.qsp=QSP[(i+1)%QSP.length];save();qRate();qBar();toast(`⏩ سرعة التلاوة: ${qSpName()}`)}
 const qSpName=()=>({0.75:'أبطأ',1:'عادية',1.25:'أسرع',1.5:'سريعة جدًا'})[S.qsp||1]+' '+(S.qsp||1)+'×';
-function qKill(){QTOK++;try{QAU.onended=QAU.onerror=null;QAU.pause();QAU.removeAttribute('src');QAU.load()}catch(e){}}
+function qKill(){QTOK++;for(const a of [QAU,QAN])try{a.onended=a.onerror=null;a.pause();a.removeAttribute('src');a.load()}catch(e){}}
 async function qPlay(){const q=QR;if(!q||q.ld)return;if(!q.ay||!q.ay.length)return toast('⏳ لحظة… الصفحة ما زالت تُحمَّل');qStop();const t=QTOK;const{s}=qRange();q.end=s[1];const rec=qRec();q.ld=1;qBar();
 try{toast('⏳ تحميل التلاوة…');const j=await qJ(q.mode=='p'?`page/${q.n}/${rec}`:`surah/${q.n}/${rec}`);if(QR!==q||t!==QTOK){q.ld=0;return}q.aud=j.data.ayahs.map(x=>x.audio)}catch(e){q.ld=0;qBar();return toast('⚠️ تعذّر تحميل التلاوة — تحقق من الإنترنت')}
 q.ld=0;q.st=s[0];q.rl=1;q.pl=s[0]-1;qNext(t)}
 function qNext(t){const q=QR;if(t!==QTOK)return;if(!q||!$('#qbox'))return qStop();q.pl++;if(q.pl>q.end&&q.aud&&((S.qrr??1)===0||q.rl<(S.qrr??1))){q.rl++;q.pl=q.st}if(q.pl>q.end||!q.aud||!q.aud[q.pl]){q.pl=-1;qMark();qBar();return}q.ac=1;
 qMark();qBar();const e=$('#qa'+q.pl);if(e)e.scrollIntoView({block:'center',behavior:'smooth'});
-QAU.onended=()=>{if(t!==QTOK)return;if(q.ac<(S.qra||1)){q.ac++;qBar();QAU.currentTime=0;QAU.play().catch(()=>{})}else qNext(t)};QAU.onerror=()=>{if(t!==QTOK)return;toast('⚠️ تعذّر تشغيل التلاوة');qStop()};QAU.src=q.aud[q.pl];qRate();QAU.play().catch(()=>{if(t===QTOK)qStop()});
+{const u=q.aud[q.pl];if(QAN.getAttribute('src')===u){const o=QAU;QAU=QAN;QAN=o;try{o.onended=o.onerror=null;o.pause()}catch(e){}}else QAU.src=u}
+QAU.onended=()=>{if(t!==QTOK)return;if(q.ac<(S.qra||1)){q.ac++;qBar();QAU.currentTime=0;QAU.play().catch(()=>{})}else qNext(t)};QAU.onerror=()=>{if(t!==QTOK)return;toast('⚠️ تعذّر تشغيل التلاوة');qStop()};qRate();QAU.play().catch(()=>{if(t===QTOK)qStop()});{const nx=q.pl+1<=q.end?q.pl+1:((S.qrr??1)===0||q.rl<(S.qrr??1))?q.st:-1;if(nx>=0&&q.aud[nx]&&q.aud[nx]!==q.aud[q.pl])qPre(q.aud[nx])}
 const x=q.ay[q.pl];S.qbm=q.img?{m:'i',p:q.n}:q.mode=='p'?{m:'p',p:q.n}:{m:'s',s:x.s,a:x.a};save()}
 function qStop(){qKill();const q=QR;if(q){q.ld=0;if(q.pl>=0){q.pl=-1;qMark();qBar()}}}
 
