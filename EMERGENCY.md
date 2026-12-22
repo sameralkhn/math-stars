@@ -114,3 +114,5 @@
 - عند العودة إلى Claude Code: اذكر له أن هذا الدليل موجود ليحدّثه مع أي تغيير.
 
 - مكان القراءة المفتوح في المصحف يُحفظ في localStorage باسم `qopen` (js/quran.js: qResume/qResumeBoot) ويُستدعى من js/boot.js بعد التشغيل؛ لإيقاف الرجوع التلقائي احذف سطر setTimeout(qResumeBoot) في boot.js.
+
+- 📚 التفسير والإعراب في js/tafsir.js (يُحمَّل بعد js/quran.js). قائمة التفاسير TFS وكتب الإعراب TFI في أوله، ورابط المصدر TFB (spa5k/tafsir_api عبر jsDelivr ثم raw.githubusercontent). إعراب الكلمات ملفات محلية data/irab/NNN.json.gz (انظر data/irab/NOTICE.txt). إعدادات المستخدم: S.tfs التفسير، S.tfi الإعراب، S.tfm العرض، S.qtp ما يحدث عند لمس الآية.

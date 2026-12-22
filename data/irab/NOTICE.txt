@@ -1,0 +1,7 @@
+إعراب الكلمات في هذا المجلد من «إعراب القرآن الكريم (على مستوى الكلمة)»، إعداد الفريق العلمي بمركز تفسير للدراسات القرآنية (https://tafsir.net)،
+برخصة المشاع الإبداعي نسب المصنف 4.0 (CC BY 4.0): https://creativecommons.org/licenses/by/4.0/
+عُدّل التنظيم فقط: نُقل من مستودع 9a7er1-ui/tafsir-library (data/w) وأُبقي على النص والإعراب وحُذفت بيانات التصريف، دون تغيير نصوص الإعراب.
+الصيغة: data/irab/NNN.json.gz = {"رقم الآية": [[الكلمة, [[الكلمة كما في الإعراب, نص الإعراب], ...]], ...]}
+
+Word-level i'rab from "I'rab of the Holy Quran (word level)" by the Center for Quranic Studies - Tafsir (https://tafsir.net), CC BY 4.0.
+Restructured (morphology fields removed); i'rab texts not altered.
