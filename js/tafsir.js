@@ -18,8 +18,8 @@ async function tfApi(p){try{return await tfGet(TFB[0]+p)}catch(e){if(e.st===404)
 async function tfText(slug,s,a){for(let k=a;k>=Math.max(1,a-15);k--){try{const j=await tfApi(`${slug}/${s}/${k}.json`);if(j&&j.text)return{t:j.text,k}}catch(e){if(e.st!==404)throw e}}return null}
 const tfSrc=()=>TFS.find(x=>x[0]==S.tfs)?S.tfs:TFS[0][0],tfIr=()=>TFI.find(x=>x[0]==S.tfi)?S.tfi:'w',tfMode=()=>S.tfm||'b';
 function tfTap(){return S.qtp||'b'}
-function tfOpen(s,a){if(!s)return;TF={s:+s,a:+a,f:TF&&TF.f||''};let p=$('#tfp');if(!p){p=document.createElement('div');p.id='tfp';p.className='tfp';(document.getElementById('app')||document.body).appendChild(p)}tfDraw()}
-function tfClose(){const p=$('#tfp');if(p)p.remove();TF=null}
+function tfOpen(s,a){if(!s)return;TF={s:+s,a:+a,f:TF&&TF.f||''};let p=$('#tfp');if(!p){p=document.createElement('div');p.id='tfp';p.className='tfp';(document.getElementById('app')||document.body).appendChild(p)}tfDraw();try{qGuard()}catch(e){}}
+function tfClose(){const p=$('#tfp');if(p)p.remove();TF=null;try{qGuard()}catch(e){}}
 function tfGo(d){if(!TF)return;let{s,a}=TF;a+=d;if(a<1){if(s<=1)return;s--;a=QSUR[s-1][1]}else if(a>QSUR[s-1][1]){if(s>=114)return;s++;a=1}tfOpen(s,a)}
 function tfSet(k,v){S[k]=v;save();tfDraw()}
 function tfFocus(f){if(!TF)return;TF.f=TF.f==f?'':f;const p=$('#tfp');if(p)p.dataset.f=TF.f}

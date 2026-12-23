@@ -128,10 +128,10 @@ const qImgSrcs=n=>{const a=S.qis||'k',b=a=='k'?'h':'k';return[...QIMG[a][1](n),.
 async function qImg(p){p=Math.max(1,Math.min(604,+p));qStop();const keep=!!$('#qfs');if(!keep){clr();qStop();qRecs();shell('🖼️ المصحف','<div id=qfs class=qfs></div>');qFull(1)}
 const L=qImgSrcs(p),w=$('#qfs');if(!w)return;const ui=w.classList.contains('ui');
 w.innerHTML=`<div class=qfhd><span id=qfsu></span><span id=qfju></span></div><div class=qfpn>${qAr(p)}</div><div class=qfimg id=qbox><img id=qimg alt="صفحة ${p}" crossorigin=anonymous src="${L[0]}" data-i=0 onerror="qImgErr(this,${p})" onload="this.classList.add('ok');qmInit(${p})"><p class=qimgl>⏳ جارٍ تحميل الصفحة ${p}…</p></div>
-<div class=qftop><button onclick="qFull(0);quran()">✕</button><b>صفحة ${p}</b><button title="إخفاء شريط الهاتف" onclick="event.stopPropagation();document.fullscreenElement?document.exitFullscreen().catch(()=>{}):qFull(2)">⛶</button><span class=seg>${Object.entries(QIMG).map(([k,v])=>`<button class="${(S.qis||'k')==k?'on':''}" onclick="event.stopPropagation();S.qis='${k}';save();qImg(${p})">${v[0]}</button>`).join('')}</span></div>
+<div class=qftop><button onclick="qExit()">✕</button><b>صفحة ${p}</b><button title="إخفاء شريط الهاتف" onclick="event.stopPropagation();document.fullscreenElement?document.exitFullscreen().catch(()=>{}):qFull(2)">⛶</button><span class=seg>${Object.entries(QIMG).map(([k,v])=>`<button class="${(S.qis||'k')==k?'on':''}" onclick="event.stopPropagation();S.qis='${k}';save();qImg(${p})">${v[0]}</button>`).join('')}</span></div>
 <div class=qfbot><div class=qnav><button ${p<604?'':'disabled'} onclick="event.stopPropagation();qImg(${p+1})">التالية ←</button><input class=nm inputmode=numeric dir=ltr value=${p} onclick="event.stopPropagation()" onchange="qImg(+this.value||${p})"><button ${p>1?'':'disabled'} onclick="event.stopPropagation();qImg(${p-1})">→ السابقة</button></div><div id=qbar class="qbar qbar-in" onclick="event.stopPropagation()"></div></div>`;
 w.classList.toggle('ui',ui);if(QDIR){const im=$('#qimg');im&&im.parentNode.classList.add(QDIR>0?'qin-n':'qin-p');QDIR=0}
-w.onclick=e=>{if(e.target.closest('.qftop,.qfbot,.qmenu'))return;const i=qmHit(e);if(i>=0)return qmTap(i,e);if($('#qmenu')){qmMenu(0);if(QR){QR.from=null;qmDraw();qBar()}return}w.classList.toggle('ui')};
+w.onclick=e=>{if(e.target.closest('.qftop,.qfbot,.qmenu'))return;const i=qmHit(e);if(i>=0)return qmTap(i,e);if($('#qmenu')){qmMenu(0);if(QR){QR.from=null;qmDraw();qBar()}return}w.classList.toggle('ui');qGuard()};
 if(!w.dataset.sw){w.dataset.sw=1;qSwipe(w,d=>qTurn(d))}S.qbm={m:'i',p};save();qResume('i',p);
 if(p<604){const im=new Image();im.crossOrigin='anonymous';im.src=qImgSrcs(p+1)[0]}
 QR={mode:'p',img:1,n:p,sel:null,pl:-1,ay:[]};try{const j=await qJ(`page/${p}/quran-uthmani`);if(QR&&QR.n==p&&$('#qimg'))QR.ay=j.data.ayahs.map(x=>({s:x.surah.number,a:x.numberInSurah,t:'',j:x.juz,p}));qBar();qImgHead();qmInit(p);qCont()}catch(e){}}
@@ -142,8 +142,17 @@ function qImgHead(){const q=QR;if(!q||!q.img||!q.ay.length)return;const a=$('#qf
 let QDIR=0;function qTurn(d){if(!QR||!QR.img)return;const n=QR.n+d;if(n<1||n>604)return;QDIR=d;qImg(n)}
 // حفظ مكان القراءة للرجوع إليه تلقائيًا بعد إغلاق البرنامج فجأة
 function qResume(m,p){try{if(m)localStorage.setItem('qopen',JSON.stringify({m,p,t:Date.now()}));else localStorage.removeItem('qopen')}catch(e){}}
-function qResumeBoot(){try{const o=JSON.parse(localStorage.getItem('qopen')||'null');if(!o||Date.now()-o.t>864e5)return;if(o.m=='i')qImg(o.p);else if(o.m=='p')qPage(o.p)}catch(e){}}
+function qResumeBoot(){try{const o=JSON.parse(localStorage.getItem('qopen')||'null');if(!o||Date.now()-o.t>864e5)return;quran();if(o.m=='i')qImg(o.p);else if(o.m=='p')qPage(o.p)}catch(e){}}
 // ملء الشاشة تلقائيًا عند فتح صور المصحف، والخروج عند الإغلاق
 function qFull(on){if(!on)qResume();document.body.classList.toggle('qfson',!!on);try{if(on===2){const d=document.documentElement;d.requestFullscreen&&!document.fullscreenElement&&d.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}}
 addEventListener('popstate',()=>{if(!$('#qfs'))qFull(0)});
 function qImgErr(el,p){const L=qImgSrcs(p),i=+el.dataset.i+1;if(i<L.length){el.dataset.i=i;el.src=L[i];return}el.remove();const b=$('#qbox');if(b)b.innerHTML=`<p style="text-align:center;padding:20px 0">⚠️ تعذّر تحميل صورة الصفحة.</p><button class=big onclick="qFull(0);qPage(${p})">🕌 اعرض الصفحة نصًّا</button><button class=big style="background:#5b6b8c" onclick="qImg(${p})">🔄 إعادة المحاولة</button>`}
+
+// زر الرجوع في الهاتف (أو السحب من حافة الشاشة): يغلق أولًا ما فوق الصفحة (لوحة التفسير، قائمة الآية، لوحة التكرار/التسجيل، الخيارات) بدل الخروج من المصحف
+function qOvOpen(){const w=$('#qfs'),q=QR;return !!($('#tfp')||$('#qmenu')||(q&&(q.rp||q.lg))||(w&&w.classList.contains('ui')))}
+function qBackClose(){const w=$('#qfs'),q=QR;if($('#tfp'))tfClose();else if($('#qmenu')){qmMenu(0);if(q){q.from=null;qmDraw()}}else if(q&&(q.rp||q.lg)){q.rp=0;q.lg=0}else if(w)w.classList.remove('ui');if(q)qBar();qGuard()}
+let QGT=0;function qGuard(){clearTimeout(QGT);QGT=setTimeout(qGuardNow,30)}
+function qGuardNow(){if(typeof backGuard!='function')return;const o=qOvOpen();if(o&&!BACKHOOK)backGuard(qBackClose);else if(!o&&BACKHOOK===qBackClose)backRelease()}
+{const o=qBar;qBar=function(){o.apply(this,arguments);try{qGuard()}catch(e){}}}
+// الخروج من المصحف بزر ✕ مع مراعاة خطوة الرجوع المحجوزة
+function qExit(){qFull(0);if(BACKHOOK===qBackClose){BACKHOOK=()=>history.back();history.back()}else if(curD()>=2)history.back();else quran()}

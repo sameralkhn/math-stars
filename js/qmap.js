@@ -51,6 +51,6 @@ for(let i=0;i<q.map.length;i++)for(const[x0,y0,x1,y1]of q.map[i])if(x>=x0-.01&&x
 // لمس آية في الصورة: تُعلَّم، وتظهر قائمة صغيرة (استمع من هنا / تفسير وإعراب). أثناء التلاوة ينتقل القارئ إليها فورًا.
 function qmTap(i,e){const q=QR;if(!q)return;q.sel=null;q.from=i;qmMenu(0);if(q.pl>=0||q.ld){qStop();q.from=i;qPlay();return}qmDraw();qBar();
 const x=q.ay[i],m=document.createElement('div');m.className='qmenu';m.id='qmenu';m.innerHTML=`<b>${QSUR[x.s-1][0]} • ${x.a}</b><button onclick="qmMenu(0);qPlay()">▶️ استمع من هنا</button><button onclick="qmMenu(0);tfOpen(${x.s},${x.a})">📚 تفسير وإعراب</button><button onclick="qmMenu(0);QR.from=null;qmDraw();qBar()">✕</button>`;
-m.onclick=ev=>ev.stopPropagation();$('#qfs').appendChild(m)}
-function qmMenu(on){const m=$('#qmenu');if(m&&!on)m.remove()}
+m.onclick=ev=>ev.stopPropagation();$('#qfs').appendChild(m);qGuard()}
+function qmMenu(on){const m=$('#qmenu');if(m&&!on){m.remove();qGuard()}}
 addEventListener('resize',()=>{try{qmDraw()}catch(e){}});
