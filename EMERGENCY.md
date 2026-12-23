@@ -118,3 +118,5 @@
 - 📚 التفسير والإعراب في js/tafsir.js (يُحمَّل بعد js/quran.js). قائمة التفاسير TFS وكتب الإعراب TFI في أوله، ورابط المصدر TFB (spa5k/tafsir_api عبر jsDelivr ثم raw.githubusercontent). إعراب الكلمات ملفات محلية data/irab/NNN.json.gz (انظر data/irab/NOTICE.txt). إعدادات المستخدم: S.tfs التفسير، S.tfi الإعراب، S.tfm العرض، S.qtp ما يحدث عند لمس الآية.
 
 - 🎙️ محرّك التلاوة في js/quran.js: qWaStart (Web Audio، يقص الصمت qTrim ويجدول الآيات متلاصقة) وqElStart (المشغّل العادي). لإيقاف المحرّك الجديد عند أي مشكلة اجعل `let QAC=null,QWA=true` → `QWA=false`. التنزيلات في Cache Storage باسم quran-audio (qDown).
+
+- 🎯 تظليل الآيات على صور المصحف في js/qmap.js (qmCalc يحلل الصورة: علامات الآيات حلقات بفراغ داخلي >40% وعرض 4.5–10% من الصفحة، وإطارات السور أعرض من 80%). يحتاج الصور بـ crossorigin=anonymous. إن ظهرت مشكلة: اجعل qmInit يرجع فورًا (أول سطر return) فيعود العرض كما كان.
