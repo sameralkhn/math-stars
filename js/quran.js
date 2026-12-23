@@ -53,7 +53,7 @@ function qMark(){const q=QR;if(!q)return;document.querySelectorAll('.qa').forEac
 function qRange(){const q=QR,s=q.sel||[0,q.ay.length-1],A=q.ay[s[0]],B=q.ay[s[1]],pre=q.mode=='p'?QSUR[A.s-1][0]+' ':'';return{s,txt:!q.sel?(q.mode=='p'?'الصفحة كاملة':'السورة كاملة'):s[0]==s[1]?`${pre}الآية ${A.a}`:A.s==B.s?`${pre}من الآية ${A.a} إلى ${B.a}`:`من ${QSUR[A.s-1][0]} ${A.a} إلى ${QSUR[B.s-1][0]} ${B.a}`}}
 function qBar(){const q=QR,b=$('#qbar');if(!b||!q)return;const r=qRange();
 b.innerHTML=`<div class=qbt><b>${r.txt}</b>${q.sel?'<button onclick="QR.sel=null;qMark();qBar()">✕</button>':(q.img?'<small>استمع للصفحة، أو سجّلها من «📝 تسجيل»</small>':`<small>${(typeof tfTap=='function'&&tfTap()!='sel')?'المس آية لتفسيرها وإعرابها':'اضغط آية للتحديد، ثم أخرى لمدى'}</small>`)}</div>
-<div class=qbb>${q.ld?'<button class=qp onclick=qStop()>⏳ تحميل… ⏹️</button>':q.pl>=0?'<button class=qp onclick=qStop()>⏹️ إيقاف</button>':`<button class=qp onclick="qPlay()">▶️ استمع</button>`}<button class=qrb onclick="tfFromBar()" title="التفسير والإعراب">📚</button><button class=qrb onclick=qRecPick() title="القارئ">🎙️</button><button class=qrb onclick="qSpeed()" title="سرعة التلاوة">${(S.qsp||1)<1?'🐢':(S.qsp||1)>1?'🐇':'⏩'} ${S.qsp||1}×</button><button class="qrb ${q.rp?'on':''} ${qRepOn()?'qrpon':''}" onclick="QR.rp=!QR.rp;QR.lg=0;qBar()" title="التكرار">🔁${qRepOn()?' ✓':''}</button>${trkOn()?`<button class="qlgb ${q.lg?'on':''}" onclick="QR.lg=!QR.lg;QR.rp=0;qBar()">📝 تسجيل</button>`:''}</div>${q.pl>=0&&qRepOn()?`<small class=qrpst>🔁 الآية ${q.ay[q.pl]?q.ay[q.pl].a:''} — مرة ${q.ac||1} من ${S.qra||1}${(S.qrr??1)!==1?` • الجولة ${q.rl||1} من ${(S.qrr??1)||'∞'}`:''}</small>`:''}${q.rp?qRepPanel():''}${trkOn()&&q.lg?`<div class=qlg><small>سجّل ${q.sel?'الآيات المحددة':'الصفحة'} في متابعتك:</small><div>${TKQK.map(([k,e,n2,c])=>`<button style="--c:${c}" onclick="qLog('${k}');QR.lg=0;qBar()">${e} ${n2.split(' ')[0]}</button>`).join('')}</div></div>`:''}<small class=qrn>🎙️ القارئ: ${esc(qRecName())} — اضغط 🎙️ للتغيير • السرعة: ${qSpName()}</small>`}
+<div class=qbb>${q.ld?'<button class=qp onclick=qStop()>⏳ تحميل… ⏹️</button>':q.pl>=0?'<button class=qp onclick=qStop()>⏹️ إيقاف</button>':`<button class=qp onclick="qPlay()">▶️ استمع</button>`}<button class=qrb onclick="tfFromBar()" title="التفسير والإعراب">📚</button><button class=qrb id=qdl onclick="qDown()" title="تنزيل تلاوة السورة كاملة">⬇️</button><button class=qrb onclick=qRecPick() title="القارئ">🎙️</button><button class=qrb onclick="qSpeed()" title="سرعة التلاوة">${(S.qsp||1)<1?'🐢':(S.qsp||1)>1?'🐇':'⏩'} ${S.qsp||1}×</button><button class="qrb ${q.rp?'on':''} ${qRepOn()?'qrpon':''}" onclick="QR.rp=!QR.rp;QR.lg=0;qBar()" title="التكرار">🔁${qRepOn()?' ✓':''}</button>${trkOn()?`<button class="qlgb ${q.lg?'on':''}" onclick="QR.lg=!QR.lg;QR.rp=0;qBar()">📝 تسجيل</button>`:''}</div>${q.pl>=0&&qRepOn()?`<small class=qrpst>🔁 الآية ${q.ay[q.pl]?q.ay[q.pl].a:''} — مرة ${q.ac||1} من ${S.qra||1}${(S.qrr??1)!==1?` • الجولة ${q.rl||1} من ${(S.qrr??1)||'∞'}`:''}</small>`:''}${q.rp?qRepPanel():''}${trkOn()&&q.lg?`<div class=qlg><small>سجّل ${q.sel?'الآيات المحددة':'الصفحة'} في متابعتك:</small><div>${TKQK.map(([k,e,n2,c])=>`<button style="--c:${c}" onclick="qLog('${k}');QR.lg=0;qBar()">${e} ${n2.split(' ')[0]}</button>`).join('')}</div></div>`:''}<small class=qrn>🎙️ القارئ: ${esc(qRecName())} — اضغط 🎙️ للتغيير • السرعة: ${qSpName()}</small>`}
 function qRepPanel(){const q=QR,n=q.ay.length,o=(v)=>q.ay.map((x,i)=>`<option value=${i} ${i==v?'selected':''}>${q.mode=='s'?'':QSUR[x.s-1][0]+' '}${x.a}</option>`).join(''),sl=q.sel||[0,n-1];
 return `<div class="qlg qrp"><small>🎯 المقطع: ${q.sel?'':'(كله) '}من الآية <select onchange="qRepSel(0,+this.value)">${o(sl[0])}</select> إلى <select onchange="qRepSel(1,+this.value)">${o(sl[1])}</select>${q.sel?` <button class=qrx onclick="QR.sel=null;qMark();qBar()">الكل</button>`:''}</small>
 <small>🔂 تكرار كل آية:</small><div>${QRA.map(v=>`<button class="${(S.qra||1)==v?'on':''}" onclick="qRepSet('qra',${v})">${v}×</button>`).join('')}</div>
@@ -74,17 +74,48 @@ let QTOK=0;
 // سرعة التلاوة: تُحفظ في S.qsp وتُطبَّق فورًا دون تغيير طبقة صوت القارئ
 const QSP=[0.75,1,1.25,1.5];
 function qRate(){const r=S.qsp||1;for(const a of [QAU,QAN])try{a.preservesPitch=true;a.defaultPlaybackRate=r;a.playbackRate=r}catch(e){}}
-function qSpeed(){const i=QSP.indexOf(S.qsp||1);S.qsp=QSP[(i+1)%QSP.length];save();qRate();qBar();toast(`⏩ سرعة التلاوة: ${qSpName()}`)}
+function qSpeed(){const i=QSP.indexOf(S.qsp||1);S.qsp=QSP[(i+1)%QSP.length];save();qRate();qBar();{const q=QR;if(q&&q.pl>=0&&q.aud){const st={pl:q.pl,ac:1,rl:q.rl||1};qKill();const t=QTOK;((S.qsp||1)==1&&QWA&&qAC())?qWaStart(q,t,st):qElStart(q,t,st)}}toast(`⏩ سرعة التلاوة: ${qSpName()}`)}
 const qSpName=()=>({0.75:'أبطأ',1:'عادية',1.25:'أسرع',1.5:'سريعة جدًا'})[S.qsp||1]+' '+(S.qsp||1)+'×';
-function qKill(){QTOK++;for(const a of [QAU,QAN])try{a.onended=a.onerror=null;a.pause();a.removeAttribute('src');a.load()}catch(e){}}
+// ===== محرك التلاوة المتصلة (Web Audio) =====
+// يحمّل آيات المقطع مسبقًا ويفك ترميزها، ويقص الصمت في أول كل ملف وآخره، ثم يجدول الآيات متلاصقة على خط زمني واحد فلا يحدث انقطاع.
+// عند سرعة غير 1× (لحفظ طبقة الصوت) أو إن تعذّر Web Audio يُستعمل المشغّل العادي مع تحميل الآية التالية مسبقًا.
+let QAC=null,QWA=true,QSRC=[],QTM=[];const QBUF=new Map();
+function qAC(){try{if(!QAC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;QAC=new C()}if(QAC.state==='suspended')QAC.resume();return QAC}catch(e){return null}}
+function qTrim(b){const n=b.length,ch=b.numberOfChannels,sr=b.sampleRate,th=0.012,d=[];for(let c=0;c<ch;c++)d.push(b.getChannelData(c));
+const loud=i=>{for(let c=0;c<ch;c++)if(Math.abs(d[c][i])>th)return true;return false};let a=0,z=n-1;while(a<n&&!loud(a))a++;while(z>a&&!loud(z))z--;
+a=Math.max(0,a-Math.round(.04*sr));z=Math.min(n-1,z+Math.round(.12*sr));if(z-a<sr*.2||(a<sr*.06&&z>n-sr*.15))return b;
+const o=QAC.createBuffer(ch,z-a+1,sr);for(let c=0;c<ch;c++)o.copyToChannel(d[c].subarray(a,z+1),c);return o}
+async function qAudResp(u){let c=null;try{c=await caches.open('quran-audio');const m=await c.match(u);if(m)return m}catch(e){}const r=await fetch(u,{mode:'cors'});if(!r.ok)throw new Error('http '+r.status);return r}
+function qBuf(u){if(QBUF.has(u))return QBUF.get(u);const p=(async()=>{const ab=await (await qAudResp(u)).arrayBuffer();const b=await new Promise((res,rej)=>{const x=qAC().decodeAudioData(ab,res,rej);if(x&&x.catch)x.catch(rej)});return qTrim(b)})();
+QBUF.set(u,p);p.catch(()=>QBUF.delete(u));while(QBUF.size>30)QBUF.delete(QBUF.keys().next().value);return p}
+// الحالة التالية مع التكرار: {pl:رقم الآية في المقطع, ac:مرة الآية, rl:جولة المقطع}
+function qAdv(q,st){let{pl,ac,rl}=st;if(ac<(S.qra||1))return{pl,ac:ac+1,rl};pl++;if(pl>q.end){if((S.qrr??1)===0||rl<(S.qrr??1)){rl++;pl=q.st}else return null}return q.aud[pl]?{pl,ac:1,rl}:null}
+function qShow(q,st,t){if(t!==QTOK||QR!==q)return;const ch=q.pl!==st.pl;q.pl=st.pl;q.ac=st.ac;q.rl=st.rl;qMark();qBar();if(ch){const e=$('#qa'+q.pl);if(e)e.scrollIntoView({block:'center',behavior:'smooth'});const x=q.ay[q.pl];if(x){S.qbm=q.img?{m:'i',p:q.n}:q.mode=='p'?{m:'p',p:q.n}:{m:'s',s:x.s,a:x.a};save()}}}
+function qEnd(q,t){if(t!==QTOK)return;q.pl=-1;qMark();qBar()}
+function qWaStart(q,t,st0){const ctx=qAC();let when=0,n=0;
+const pre=(st,k)=>{for(let i=0;i<k&&st;i++){st=qAdv(q,st);if(st)qBuf(q.aud[st.pl]).catch(()=>{})}};
+const step=async st=>{if(t!==QTOK)return;let b;try{b=await qBuf(q.aud[st.pl])}catch(e){if(t!==QTOK)return;if(n==0){QWA=false;return qElStart(q,t,st)}toast('⚠️ تعذّر تحميل آية — تحقق من الإنترنت');return qStop()}
+if(t!==QTOK)return;n++;const now=ctx.currentTime,at=Math.max(now+.03,when),src=ctx.createBufferSource();src.buffer=b;src.connect(ctx.destination);src.start(at);QSRC.push(src);src.onended=()=>{QSRC=QSRC.filter(x=>x!==src)};when=at+b.duration;
+QTM.push(setTimeout(()=>qShow(q,st,t),Math.max(0,(at-now)*1000)));
+const nx=qAdv(q,st);if(!nx){QTM.push(setTimeout(()=>qEnd(q,t),(when-now)*1000+80));return}
+pre(st,6);QTM.push(setTimeout(()=>step(nx),Math.max(0,(when-ctx.currentTime-2.5)*1000)))};
+pre(st0,3);step(st0)}
+// المشغّل العادي (للسرعات غير 1× أو عند تعذّر Web Audio)
+function qElStart(q,t,st){if(t!==QTOK)return;qShow(q,st,t);const u=q.aud[st.pl];
+if(QAN.getAttribute('src')===u){const o=QAU;QAU=QAN;QAN=o;try{o.onended=o.onerror=null;o.pause()}catch(e){}}else if(QAU.getAttribute('src')!==u||st.ac==1)QAU.src=u;try{QAU.currentTime=0}catch(e){}
+QAU.onended=()=>{if(t!==QTOK)return;const nx=qAdv(q,st);nx?qElStart(q,t,nx):qEnd(q,t)};QAU.onerror=()=>{if(t!==QTOK)return;toast('⚠️ تعذّر تشغيل التلاوة');qStop()};qRate();QAU.play().catch(()=>{if(t===QTOK)qStop()});
+let nx=qAdv(q,st);while(nx&&q.aud[nx.pl]===u)nx=qAdv(q,nx);if(nx)qPre(q.aud[nx.pl])}
+function qKill(){QTOK++;QTM.forEach(clearTimeout);QTM=[];QSRC.forEach(s=>{try{s.onended=null;s.stop()}catch(e){}});QSRC=[];for(const a of [QAU,QAN])try{a.onended=a.onerror=null;a.pause();a.removeAttribute('src');a.load()}catch(e){}}
 async function qPlay(){const q=QR;if(!q||q.ld)return;if(!q.ay||!q.ay.length)return toast('⏳ لحظة… الصفحة ما زالت تُحمَّل');qStop();const t=QTOK;const{s}=qRange();q.end=s[1];const rec=qRec();q.ld=1;qBar();
+const wa=QWA&&(S.qsp||1)==1&&qAC();// يُنشأ سياق الصوت داخل لمسة المستخدم
 try{toast('⏳ تحميل التلاوة…');const j=await qJ(q.mode=='p'?`page/${q.n}/${rec}`:`surah/${q.n}/${rec}`);if(QR!==q||t!==QTOK){q.ld=0;return}q.aud=j.data.ayahs.map(x=>x.audio)}catch(e){q.ld=0;qBar();return toast('⚠️ تعذّر تحميل التلاوة — تحقق من الإنترنت')}
-q.ld=0;q.st=s[0];q.rl=1;q.pl=s[0]-1;qNext(t)}
-function qNext(t){const q=QR;if(t!==QTOK)return;if(!q||!$('#qbox'))return qStop();q.pl++;if(q.pl>q.end&&q.aud&&((S.qrr??1)===0||q.rl<(S.qrr??1))){q.rl++;q.pl=q.st}if(q.pl>q.end||!q.aud||!q.aud[q.pl]){q.pl=-1;qMark();qBar();return}q.ac=1;
-qMark();qBar();const e=$('#qa'+q.pl);if(e)e.scrollIntoView({block:'center',behavior:'smooth'});
-{const u=q.aud[q.pl];if(QAN.getAttribute('src')===u){const o=QAU;QAU=QAN;QAN=o;try{o.onended=o.onerror=null;o.pause()}catch(e){}}else QAU.src=u}
-QAU.onended=()=>{if(t!==QTOK)return;if(q.ac<(S.qra||1)){q.ac++;qBar();QAU.currentTime=0;QAU.play().catch(()=>{})}else qNext(t)};QAU.onerror=()=>{if(t!==QTOK)return;toast('⚠️ تعذّر تشغيل التلاوة');qStop()};qRate();QAU.play().catch(()=>{if(t===QTOK)qStop()});{const nx=q.pl+1<=q.end?q.pl+1:((S.qrr??1)===0||q.rl<(S.qrr??1))?q.st:-1;if(nx>=0&&q.aud[nx]&&q.aud[nx]!==q.aud[q.pl])qPre(q.aud[nx])}
-const x=q.ay[q.pl];S.qbm=q.img?{m:'i',p:q.n}:q.mode=='p'?{m:'p',p:q.n}:{m:'s',s:x.s,a:x.a};save()}
+q.ld=0;q.st=s[0];const st={pl:s[0],ac:1,rl:1};if(wa){q.pl=-1;q.ld=1;qBar();const t0=t;qBuf(q.aud[s[0]]).catch(()=>{}).finally(()=>{if(t0===QTOK){q.ld=0}});qWaStart(q,t,st)}else qElStart(q,t,st)}
+// تنزيل تلاوة السورة كاملة بالقارئ الحالي لتعمل بلا إنترنت وبلا انتظار
+async function qDown(){const q=QR;if(!q||!q.ay||!q.ay.length)return;const s=q.ay[0].s,rec=qRec();let j;try{j=await qJ(`surah/${s}/${rec}`)}catch(e){return toast('⚠️ تحقق من الإنترنت')}
+const L=j.data.ayahs.map(x=>x.audio);let c;try{c=await caches.open('quran-audio')}catch(e){return toast('⚠️ التخزين غير متاح')}let d=0,bad=0;toast(`⬇️ تنزيل سورة ${QSUR[s-1][0]}…`);
+const one=async u=>{try{if(!(await c.match(u))){const r=await fetch(u,{mode:'cors'});if(!r.ok)throw 0;await c.put(u,r)}}catch(e){bad++}d++;const b=$('#qdl');if(b)b.textContent=`⬇️ ${d}/${L.length}`};
+for(let i=0;i<L.length;i+=4)await Promise.all(L.slice(i,i+4).map(one));const b=$('#qdl');if(b)b.textContent='⬇️';
+toast(bad?`⚠️ نُزّل ${L.length-bad} من ${L.length} — أعد المحاولة لإكمال الباقي`:`✅ نُزّلت سورة ${QSUR[s-1][0]} (${qRecName()}) — تعمل الآن بلا إنترنت`)}
 function qStop(){qKill();const q=QR;if(q){q.ld=0;if(q.pl>=0){q.pl=-1;qMark();qBar()}}}
 
 // ----- 🖼️ صور صفحات مصحف المدينة كما هي مطبوعة (مع بدائل إن تعذّر مصدر) -----

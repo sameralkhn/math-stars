@@ -116,3 +116,5 @@
 - مكان القراءة المفتوح في المصحف يُحفظ في localStorage باسم `qopen` (js/quran.js: qResume/qResumeBoot) ويُستدعى من js/boot.js بعد التشغيل؛ لإيقاف الرجوع التلقائي احذف سطر setTimeout(qResumeBoot) في boot.js.
 
 - 📚 التفسير والإعراب في js/tafsir.js (يُحمَّل بعد js/quran.js). قائمة التفاسير TFS وكتب الإعراب TFI في أوله، ورابط المصدر TFB (spa5k/tafsir_api عبر jsDelivr ثم raw.githubusercontent). إعراب الكلمات ملفات محلية data/irab/NNN.json.gz (انظر data/irab/NOTICE.txt). إعدادات المستخدم: S.tfs التفسير، S.tfi الإعراب، S.tfm العرض، S.qtp ما يحدث عند لمس الآية.
+
+- 🎙️ محرّك التلاوة في js/quran.js: qWaStart (Web Audio، يقص الصمت qTrim ويجدول الآيات متلاصقة) وqElStart (المشغّل العادي). لإيقاف المحرّك الجديد عند أي مشكلة اجعل `let QAC=null,QWA=true` → `QWA=false`. التنزيلات في Cache Storage باسم quran-audio (qDown).
