@@ -2,7 +2,9 @@
 // النص (الرسم العثماني) والتلاوات من api.alquran.cloud — تُحفظ في الجهاز بعد أول فتح للقراءة دون إنترنت.
 const QAPI='https://api.alquran.cloud/v1/';
 let QR=null; // {mode:'s'|'p', n:سورة أو صفحة, ay:[{s,a,t,j,p}], sel:[i,j], pl:i, au}
-async function qJ(path){const url=QAPI+path;let c=null;try{c=await caches.open('quran-v1');const m=await c.match(url);if(m)return m.json()}catch(e){}
+// نسخة في الذاكرة فوق التخزين لتسريع التقليب والمتابعة
+const QJM=new Map();function qJ(path){if(!QJM.has(path)){const pr=qJ0(path);QJM.set(path,pr);pr.catch(()=>QJM.delete(path));while(QJM.size>40)QJM.delete(QJM.keys().next().value)}return QJM.get(path)}
+async function qJ0(path){const url=QAPI+path;let c=null;try{c=await caches.open('quran-v1');const m=await c.match(url);if(m)return m.json()}catch(e){}
 const r=await fetch(url);if(!r.ok)throw new Error('net');const j=await r.json();if(j.code!=200)throw new Error('api');try{c&&await c.put(url,new Response(JSON.stringify(j),{headers:{'content-type':'application/json'}}))}catch(e){}return j}
 function qFont(){if($('#qfont'))return;const l=document.createElement('link');l.id='qfont';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Amiri+Quran&display=swap';document.head.appendChild(l)}
 const qAr=v=>String(v).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
@@ -90,17 +92,20 @@ function qBuf(u){if(QBUF.has(u))return QBUF.get(u);const p=(async()=>{const ab=a
 QBUF.set(u,p);p.catch(()=>QBUF.delete(u));while(QBUF.size>30)QBUF.delete(QBUF.keys().next().value);return p}
 // الحالة التالية مع التكرار: {pl:رقم الآية في المقطع, ac:مرة الآية, rl:جولة المقطع}
 function qAdv(q,st){let{pl,ac,rl}=st;if(ac<(S.qra||1))return{pl,ac:ac+1,rl};pl++;if(pl>q.end){if((S.qrr??1)===0||rl<(S.qrr??1)){rl++;pl=q.st}else return null}return q.aud[pl]?{pl,ac:1,rl}:null}
-function qShow(q,st,t){if(t!==QTOK||QR!==q)return;const ch=q.pl!==st.pl;q.pl=st.pl;q.ac=st.ac;q.rl=st.rl;qMark();qBar();if(ch){const e=$('#qa'+q.pl);if(e)e.scrollIntoView({block:'center',behavior:'smooth'});const x=q.ay[q.pl];if(x){S.qbm=q.img?{m:'i',p:q.n}:q.mode=='p'?{m:'p',p:q.n}:{m:'s',s:x.s,a:x.a};save()}}}
+function qShow(q,st,t){if(t!==QTOK||QR!==q)return;const ch=q.pl!==st.pl;q.pl=st.pl;q.ac=st.ac;q.rl=st.rl;qMark();qBar();if(ch&&q.mode=='p'&&st.pl>=q.end-1)qPreNext(q);if(ch){const e=$('#qa'+q.pl);if(e)e.scrollIntoView({block:'center',behavior:'smooth'});const x=q.ay[q.pl];if(x){S.qbm=q.img?{m:'i',p:q.n}:q.mode=='p'?{m:'p',p:q.n}:{m:'s',s:x.s,a:x.a};save()}}}
 // عند انتهاء الصفحة تنتقل التلاوة تلقائيًا إلى الصفحة التالية وتكمل (ما لم يُحدَّد مقطع أو تكرار للمقطع)
 let QCONT=0;
 function qEnd(q,t){if(t!==QTOK)return;q.pl=-1;qMark();qBar();if(QR===q&&q.mode=='p'&&!q.sel&&(S.qrr??1)===1&&q.n<604&&S.qauto!==false){QCONT=Date.now();q.img?qTurn(1):qPage(q.n+1)}}
-function qCont(){if(QCONT&&Date.now()-QCONT<20000&&QR&&QR.ay&&QR.ay.length){QCONT=0;setTimeout(()=>{if(QR&&QR.pl<0)qPlay()},150)}}
+function qCont(){if(QCONT&&Date.now()-QCONT<20000&&QR&&QR.ay&&QR.ay.length){QCONT=0;QSIL=1;if(QR.pl<0)qPlay()}}
+// قرب نهاية الصفحة: تحميل بيانات الصفحة التالية وصورتها وأول آياتها مسبقًا، فيكون الانتقال فوريًا
+let QSIL=0;async function qPreNext(q){const n=q.n+1;if(n>604||q.pre==n||q.sel||(S.qrr??1)!==1||S.qauto===false)return;q.pre=n;try{qJ(`page/${n}/quran-uthmani`).catch(()=>{});if(q.img){const im=new Image();im.crossOrigin='anonymous';im.src=qImgSrcs(n)[0]}
+const j=await qJ(`page/${n}/${qRec()}`),L=j.data.ayahs.map(x=>x.audio);if(QWA&&(S.qsp||1)==1&&QAC){qBuf(L[0]).catch(()=>{});if(L[1])qBuf(L[1]).catch(()=>{})}else if(L[0]){const a=new Audio();a.preload='auto';a.src=L[0]}}catch(e){}}
 function qWaStart(q,t,st0){const ctx=qAC();let when=0,n=0;
 const pre=(st,k)=>{for(let i=0;i<k&&st;i++){st=qAdv(q,st);if(st)qBuf(q.aud[st.pl]).catch(()=>{})}};
 const step=async st=>{if(t!==QTOK)return;let b;try{b=await qBuf(q.aud[st.pl])}catch(e){if(t!==QTOK)return;if(n==0){QWA=false;return qElStart(q,t,st)}toast('⚠️ تعذّر تحميل آية — تحقق من الإنترنت');return qStop()}
 if(t!==QTOK)return;n++;const now=ctx.currentTime,at=Math.max(now+.03,when),src=ctx.createBufferSource();src.buffer=b;src.connect(ctx.destination);src.start(at);QSRC.push(src);src.onended=()=>{QSRC=QSRC.filter(x=>x!==src)};when=at+b.duration;
 QTM.push(setTimeout(()=>qShow(q,st,t),Math.max(0,(at-now)*1000)));
-const nx=qAdv(q,st);if(!nx){QTM.push(setTimeout(()=>qEnd(q,t),(when-now)*1000+80));return}
+const nx=qAdv(q,st);if(!nx){QTM.push(setTimeout(()=>qEnd(q,t),(when-now)*1000+5));return}
 pre(st,6);QTM.push(setTimeout(()=>step(nx),Math.max(0,(when-ctx.currentTime-2.5)*1000)))};
 pre(st0,3);step(st0)}
 // المشغّل العادي (للسرعات غير 1× أو عند تعذّر Web Audio)
@@ -111,7 +116,7 @@ let nx=qAdv(q,st);while(nx&&q.aud[nx.pl]===u)nx=qAdv(q,nx);if(nx)qPre(q.aud[nx.p
 function qKill(){QTOK++;QTM.forEach(clearTimeout);QTM=[];QSRC.forEach(s=>{try{s.onended=null;s.stop()}catch(e){}});QSRC=[];for(const a of [QAU,QAN])try{a.onended=a.onerror=null;a.pause();a.removeAttribute('src');a.load()}catch(e){}}
 async function qPlay(){const q=QR;if(!q||q.ld)return;if(!q.ay||!q.ay.length)return toast('⏳ لحظة… الصفحة ما زالت تُحمَّل');const fr=q.from;qStop();q.from=fr;const t=QTOK;let{s}=qRange();if(q.from!=null&&!q.sel)s=[q.from,q.ay.length-1];q.end=s[1];const rec=qRec();q.ld=1;qBar();
 const wa=QWA&&(S.qsp||1)==1&&qAC();// يُنشأ سياق الصوت داخل لمسة المستخدم
-try{toast('⏳ تحميل التلاوة…');const j=await qJ(q.mode=='p'?`page/${q.n}/${rec}`:`surah/${q.n}/${rec}`);if(QR!==q||t!==QTOK){q.ld=0;return}q.aud=j.data.ayahs.map(x=>x.audio)}catch(e){q.ld=0;qBar();return toast('⚠️ تعذّر تحميل التلاوة — تحقق من الإنترنت')}
+try{if(!QSIL)toast('⏳ تحميل التلاوة…');QSIL=0;const j=await qJ(q.mode=='p'?`page/${q.n}/${rec}`:`surah/${q.n}/${rec}`);if(QR!==q||t!==QTOK){q.ld=0;return}q.aud=j.data.ayahs.map(x=>x.audio)}catch(e){q.ld=0;qBar();return toast('⚠️ تعذّر تحميل التلاوة — تحقق من الإنترنت')}
 q.ld=0;q.st=s[0];const st={pl:s[0],ac:1,rl:1};if(wa){q.pl=-1;q.ld=1;qBar();const t0=t;qBuf(q.aud[s[0]]).catch(()=>{}).finally(()=>{if(t0===QTOK){q.ld=0}});qWaStart(q,t,st)}else qElStart(q,t,st)}
 // تنزيل تلاوة السورة كاملة بالقارئ الحالي لتعمل بلا إنترنت وبلا انتظار
 async function qDown(){const q=QR;if(!q||!q.ay||!q.ay.length)return;const s=q.ay[0].s,rec=qRec();let j;try{j=await qJ(`surah/${s}/${rec}`)}catch(e){return toast('⚠️ تحقق من الإنترنت')}
